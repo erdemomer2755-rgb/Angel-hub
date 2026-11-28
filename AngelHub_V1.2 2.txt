@@ -1,0 +1,26 @@
+-- Angel Hub 1.2
+--BY SCRIPT HUB FTAP https://t.me/Scriptftap
+--AND HUNTER TEAM https://discord.gg/UE7tZASHg
+loadstring(game:HttpGet("https://raw.githubusercontent.com/sixjdnesmsjnajsn-cmd/resonanse/refs/heads/main/resonanseopensourse.lua"))()
+-- BACKGROUND (arka plan gorseli: background.png)
+-- NOT: Gorseli Roblox'a yukleyip (Creator Dashboard > Creations > Images) aldigin
+-- asset ID'yi asagidaki 0 yerine yaz. Ornek: "rbxassetid://123456789"
+local BackgroundImage = "rbxassetid://0" -- <-- buraya asset ID gelecek
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+local BackgroundGui = Instance.new("ScreenGui")
+BackgroundGui.Name = "AngelHubBackground"
+BackgroundGui.ResetOnSpawn = false
+BackgroundGui.IgnoreGuiInset = true
+BackgroundGui.Parent = PlayerGui
+
+local BackgroundImageLabel = Instance.new("ImageLabel")
+BackgroundImageLabel.Name = "Background"
+BackgroundImageLabel.Image = BackgroundImage
+BackgroundImageLabel.BackgroundTransparency = 1
+BackgroundImageLabel.Size = UDim2.new(1, 0, 1, 0)
+BackgroundImageLabel.ScaleType = Enum.ScaleType.Crop
+BackgroundImageLabel.Parent = BackgroundGui
