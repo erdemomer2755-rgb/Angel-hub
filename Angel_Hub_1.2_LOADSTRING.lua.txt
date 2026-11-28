@@ -1,0 +1,58 @@
+loadstring([==[
+-- ANGEL HUB 1.2 | black bar on top | dark blue menu | no fling panel
+local URL = "https://raw.githubusercontent.com/sixjdnesmsjnajsn-cmd/resonanse/refs/heads/main/resonanseopensourse.lua"
+local s = game:HttpGet(URL)
+
+s = s:gsub('requireModule%("Intro"%)%.Play%(%)', 'true')
+
+s = s:gsub("ResonanceRunning", "AngelHubRunning")
+s = s:gsub("ResonanceStarting", "AngelHubStarting")
+s = s:gsub("ResonanceOriginalFallenHeight", "AngelHubFallen")
+s = s:gsub("ResonanceRestored", "AngelHubRestored")
+s = s:gsub("ResonanceUI", "AngelHubUI")
+s = s:gsub("ResonanceSky", "AngelHubSky")
+s = s:gsub("ResonanceAsset", "AngelHubAsset")
+s = s:gsub("ResonanceServerHop", "AngelHubServerHop")
+s = s:gsub("Project Resonance", "Angel Hub")
+s = s:gsub("RESONANSE", "ANGEL HUB 1.2")
+s = s:gsub("Resonanse", "Angel Hub 1.2")
+s = s:gsub("Resonance", "Angel Hub")
+s = s:gsub("resonance", "angelhub")
+s = s:gsub("resonanse", "angelhub")
+s = s:gsub("v2%.9", "v1.2")
+s = s:gsub("V2%.9", "V1.2")
+
+s = s:gsub('"rbxassetid://79685990879972"', '"rbxassetid://0"')
+s = s:gsub("Icon = 79685990879972,", "Icon = nil,")
+s = s:gsub(", 79685990879972", "")
+
+s = s:gsub("Color3%.fromRGB%(125, 85, 255%)", "Color3.fromRGB(20, 48, 107)")
+s = s:gsub("Color3%.fromRGB%(90, 140, 255%)",  "Color3.fromRGB(20, 48, 107)")
+s = s:gsub("Color3%.fromRGB%(60, 110, 240%)",  "Color3.fromRGB(20, 48, 107)")
+s = s:gsub("BackgroundColor = Color3%.fromRGB%(15, 15, 15%)", "BackgroundColor = Color3.fromRGB(8, 16, 34)")
+s = s:gsub("MainColor = Color3%.fromRGB%(25, 25, 25%)",       "MainColor = Color3.fromRGB(17, 32, 63)")
+s = s:gsub("OutlineColor = Color3%.fromRGB%(40, 40, 40%)",    "OutlineColor = Color3.fromRGB(30, 55, 105)")
+s = s:gsub("OutlineColor = Color3%.fromRGB%(70, 70, 70%)",    "OutlineColor = Color3.fromRGB(30, 55, 105)")
+s = s:gsub("AccentColor = Color3%.fromRGB%(255, 255, 0%)",    "AccentColor = Color3.fromRGB(20, 48, 107)")
+
+-- BLACK BAR (watermark): top center, bigger but not huge
+s = s:gsub("label%.AnchorPoint = Vector2%.new%(0%.5, 1%)", "label.AnchorPoint = Vector2.new(0.5, 0)")
+s = s:gsub("label%.Position = UDim2%.fromOffset%(viewportSize%.X %* 0%.5, viewportSize%.Y %* 0%.8%)",
+           "label.Position = UDim2.new(0.5, 0, 0, 14) label.Size = UDim2.fromOffset(360, 34)")
+s = s:gsub("screenGui%.IgnoreGuiInset = true", "screenGui.IgnoreGuiInset = false")
+s = s:gsub("(Watermark%s*=%s*lib:AddDraggableLabel%(\"Angel Hub\"%))",
+           "%1\nif Watermark and Watermark.Label then local L = Watermark.Label L.BackgroundColor3 = Color3.fromRGB(0, 0, 0) L.BackgroundTransparency = 0 L.TextSize = 17 L.AnchorPoint = Vector2.new(0.5, 0) L.Position = UDim2.new(0.5, 0, 0, 2) L.AutomaticSize = Enum.AutomaticSize.X L.Size = UDim2.fromOffset(0, 26) local pad = L:FindFirstChildOfClass(\"UIPadding\") if pad then pad.PaddingLeft = UDim.new(0, 14) pad.PaddingRight = UDim.new(0, 14) pad.PaddingTop = UDim.new(0, 4) pad.PaddingBottom = UDim.new(0, 4) end end")
+
+-- stop the saved config from putting the bar back in the middle / shrinking it
+s = s:gsub("WatermarkPosition = Watermark and Watermark.Label and fn21%(Watermark%.Label%.Position%)",
+           "WatermarkPosition = nil")
+s = s:gsub("WatermarkScreenPosition = Watermark and Watermark.Label and fn23%(Watermark%.Label%)",
+           "WatermarkScreenPosition = nil")
+s = s:gsub("fn24%(Watermark and Watermark%.Label, arg%.WatermarkScreenPosition, v22%)", "")
+s = s:gsub("local v22 = fn22%(arg%.WatermarkPosition%)", "local v22 = nil")
+
+local fn, err = loadstring(s, "@AngelHub")
+if not fn then warn("[Angel Hub 1.2] ERROR (transform): " .. tostring(err)) return end
+local ok, e = pcall(fn)
+if not ok then warn("[Angel Hub 1.2] ERROR: " .. tostring(e)) end
+]==], "@AngelHub")()
