@@ -111,16 +111,18 @@ task.spawn(function()
 	local LocalPlayer = Players.LocalPlayer
 
 	-- Tab siralamasini guvenli sekilde hesapla (GetChildren kullanmadan)
-	local spiderOrder = 6.4
-	local langOrder = 6.6
+	local spiderOrder = 6.3
+	local musicOrder = 6.5
+	local langOrder = 6.7
 	pcall(function()
 		local tbList = Library.TabButtons
 		if tbList and #tbList > 0 then
 			local midIdx = math.floor(#tbList / 2)
 			local midEntry = tbList[midIdx]
 			local baseOrder = (midEntry and midEntry.Button and midEntry.Button.LayoutOrder) or 6
-			spiderOrder = baseOrder + 0.4
-			langOrder = baseOrder + 0.6
+			spiderOrder = baseOrder + 0.3
+			musicOrder = baseOrder + 0.5
+			langOrder = baseOrder + 0.7
 		end
 	end)
 
@@ -521,6 +523,195 @@ task.spawn(function()
 	end
 	end)
 	if not okSpider then warn("[Angel Hub] SpiderTab hatasi: " .. tostring(errSpider)) end
+
+	--// ANGEL HUB - PHONK MUSIC PLAYER \\--
+	local okMusic, errMusic = pcall(function()
+		local SoundService = game:GetService("SoundService")
+		local currentSound = nil
+
+		local phonkTracks = {
+			{ name = "🔥 Cowbell God - Phonk", id = "16190760005" },
+			{ name = "⚡ Unbreakable - Phonk", id = "14145626744" },
+			{ name = "💀 Monster Bass - Hard Phonk", id = "14145623658" },
+			{ name = "🏎️ Drift Phonk - Blackout", id = "85290495098172" },
+			{ name = "🇧🇷 Brazilian Phonk - Da Rua", id = "15689451063" },
+			{ name = "🌑 No Lights - Dark Phonk", id = "14145623221" },
+			{ name = "⚔️ Bell Pepper - Aggressive", id = "14145626111" },
+			{ name = "♾️ Infinite Phonk - Speed", id = "16190784875" },
+			{ name = "🦅 Raven Theme - Phonk", id = "14145621445" },
+			{ name = "🩸 The Final Phonk - Doom", id = "14145620056" },
+			{ name = "🔥 Back & Front - Phonk Beat", id = "14145627474" },
+			{ name = "🌪️ Psycho Phonk - Slay", id = "105100211445392" },
+			{ name = "🎵 Last Stand - Phonk", id = "16190756998" }
+		}
+
+		local phonkNames = {}
+		local phonkMap = {}
+		for i, t in ipairs(phonkTracks) do
+			phonkNames[i] = t.name
+			phonkMap[t.name] = t.id
+		end
+
+		local currentTrackIndex = 1
+		local currentTrackId = phonkTracks[1].id
+		local isPlaying = false
+		local currentVolume = 0.5
+		local isLooped = true
+
+		local function getSound()
+			if currentSound and currentSound.Parent then
+				return currentSound
+			end
+			local old = SoundService:FindFirstChild("AngelHubMusic")
+			if old then pcall(function() old:Destroy() end) end
+			local snd = Instance.new("Sound")
+			snd.Name = "AngelHubMusic"
+			snd.Volume = currentVolume
+			snd.Looped = isLooped
+			snd.SoundId = "rbxassetid://" .. tostring(currentTrackId)
+			snd.Parent = SoundService
+			currentSound = snd
+			return snd
+		end
+
+		local MusicTab = Window:AddTab("<b>Music</b>", "disc-3", "Phonk Music Player", musicOrder)
+		local MusicBox = (MusicTab.AddLeftGroupbox and MusicTab:AddLeftGroupbox("Phonk Müzik Çalar", "disc-3")) or (MusicTab.Left and MusicTab.Left:AddGroupbox("Phonk Müzik Çalar", "disc-3"))
+		local ControlBox = (MusicTab.AddRightGroupbox and MusicTab:AddRightGroupbox("Parça & Özel ID", "sliders-horizontal")) or (MusicTab.Right and MusicTab.Right:AddGroupbox("Parça & Özel ID", "sliders-horizontal"))
+
+		local trackInfoLabel = MusicBox:AddLabel("Şu anki: " .. phonkTracks[1].name, true)
+
+		local function playTrack(id, name)
+			currentTrackId = tostring(id)
+			local snd = getSound()
+			snd.SoundId = "rbxassetid://" .. currentTrackId
+			if isPlaying then
+				snd:Stop()
+				snd:Play()
+			end
+			if trackInfoLabel and trackInfoLabel.SetText then
+				pcall(function() trackInfoLabel:SetText("Şu anki: " .. (name or id)) end)
+			end
+		end
+
+		local phonkDropdown = MusicBox:AddDropdown("AngelHubPhonkList", {
+			Values = phonkNames,
+			Default = 1,
+			Multi = false,
+			Searchable = true,
+			Text = "Phonk Şarkısı Seç",
+			Tooltip = "Çalmak istediğin Phonk şarkısını seç",
+			Callback = function(val)
+				if phonkMap[val] then
+					for idx, t in ipairs(phonkTracks) do
+						if t.name == val then
+							currentTrackIndex = idx
+							break
+						end
+					end
+					playTrack(phonkMap[val], val)
+				end
+			end
+		})
+
+		MusicBox:AddToggle("AngelHubMusicPlay", {
+			Text = "Müziği Başlat / Çal",
+			Default = false,
+			Tooltip = "Seçili Phonk şarkısını çal veya durdur",
+			Callback = function(val)
+				isPlaying = val
+				local snd = getSound()
+				if val then
+					snd.SoundId = "rbxassetid://" .. tostring(currentTrackId)
+					snd:Play()
+				else
+					snd:Stop()
+				end
+			end
+		})
+
+		MusicBox:AddSlider("AngelHubMusicVolume", {
+			Text = "Ses Seviyesi",
+			Default = 50,
+			Min = 0,
+			Max = 100,
+			Rounding = 0,
+			Suffix = "%",
+			Callback = function(val)
+				currentVolume = val / 100
+				local snd = getSound()
+				snd.Volume = currentVolume
+			end
+		})
+
+		MusicBox:AddToggle("AngelHubMusicLoop", {
+			Text = "Şarkıyı Tekrarla (Döngü)",
+			Default = true,
+			Callback = function(val)
+				isLooped = val
+				local snd = getSound()
+				snd.Looped = val
+			end
+		})
+
+		ControlBox:AddButton("⏭️ Sonraki Şarkı", function()
+			currentTrackIndex = currentTrackIndex + (1)
+			if currentTrackIndex > #phonkTracks then
+				currentTrackIndex = 1
+			end
+			local nextTrack = phonkTracks[currentTrackIndex]
+			if phonkDropdown and phonkDropdown.SetValue then
+				phonkDropdown:SetValue(nextTrack.name)
+			else
+				playTrack(nextTrack.id, nextTrack.name)
+			end
+		end)
+
+		ControlBox:AddButton("⏮️ Önceki Şarkı", function()
+			currentTrackIndex = currentTrackIndex - (1)
+			if currentTrackIndex < 1 then
+				currentTrackIndex = #phonkTracks
+			end
+			local prevTrack = phonkTracks[currentTrackIndex]
+			if phonkDropdown and phonkDropdown.SetValue then
+				phonkDropdown:SetValue(prevTrack.name)
+			else
+				playTrack(prevTrack.id, prevTrack.name)
+			end
+		end)
+
+		ControlBox:AddDivider("Özel Sound ID")
+
+		local customIdValue = ""
+		ControlBox:AddInput("AngelHubCustomSoundId", {
+			Default = "",
+			Numeric = true,
+			Finished = true,
+			Text = "Özel Şarkı ID Gir",
+			Tooltip = "İstediğin herhangi bir Roblox Sound ID gir",
+			Placeholder = "Örn: 14145626744",
+			Callback = function(val)
+				customIdValue = tostring(val or "")
+			end
+		})
+
+		ControlBox:AddButton("▶️ Özel ID çal", function()
+			if customIdValue and #customIdValue > 0 then
+				playTrack(customIdValue, "Özel ID: " .. customIdValue)
+				local snd = getSound()
+				isPlaying = true
+				local t = Library.Toggles and Library.Toggles.AngelHubMusicPlay
+				if t and t.SetValue then t:SetValue(true) else snd:Play() end
+			end
+		end)
+
+		ControlBox:AddButton("⏹️ Müziği Durdur", function()
+			isPlaying = false
+			local t = Library.Toggles and Library.Toggles.AngelHubMusicPlay
+			if t and t.SetValue then t:SetValue(false) end
+			if currentSound then currentSound:Stop() end
+		end)
+	end)
+	if not okMusic then warn("[Angel Hub] MusicTab hatasi: " .. tostring(errMusic)) end
 
 	--// ANGEL HUB - MULTI-LANGUAGE SYSTEM (Tüm Diller İçin Dil Seçeneği) \\--
 	local okLang, errLang = pcall(function()
