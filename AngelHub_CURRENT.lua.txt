@@ -80,6 +80,16 @@ s = s:gsub([[local Whitelist = tbl15%.Lists%:AddLeftGroupbox]], [[pcall(function
 		end
 	end)
 	local Whitelist = tbl15.Lists:AddLeftGroupbox]])
+
+-- Bildirim sesini rahatlatıcı modern Bubble Pop sesi ile değiştir ve yeni presetler ekle
+s = s:gsub("97643101798871", "106994752352532")
+s = s:gsub([=[Values = %{ "Default", "Pop", "Steam", "Bubble Pop", "Loaded" %}]=],
+           [=[Values = { "Default", "Bubble Pop", "Pop", "Chime", "Steam", "Loaded", "Mute (Sessiz)" }]=])
+s = s:gsub([=[Pop = 124815381429574,%s*%["Bubble Pop"%] = 106994752352532,]=],
+           [=[["Bubble Pop"] = 106994752352532,
+			Pop = 124815381429574,
+			Chime = 4590662766,
+			["Mute (Sessiz)"] = 0,]=])
 s = s:gsub('"rbxassetid://79685990879972"', '"rbxassetid://0"')
 s = s:gsub("Icon = 79685990879972,", "Icon = nil,")
 s = s:gsub(", 79685990879972", "")
