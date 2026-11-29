@@ -87,7 +87,7 @@ s = s:gsub("Button%.Label%.Visible = not IsCompact", "Button.Label.Visible = tru
 s = s:gsub("Visible = not IsCompact,", "Visible = true,")
 
 -- Arka plan resmini kesintisiz Crop modu ve yuksek netlik ile baslat
-s = s:gsub("ImageTransparency = 0%.75,", "ImageTransparency = 0.45, ScaleType = Enum.ScaleType.Crop,")
+s = s:gsub("ImageTransparency = 0%.75,", "ImageTransparency = 0.86, ScaleType = Enum.ScaleType.Crop,")
 s = s:gsub("ScaleType = Enum%.ScaleType%.Stretch,", "ScaleType = Enum.ScaleType.Crop,")
 
 -- 4) Derle ve calistir
@@ -148,7 +148,7 @@ task.spawn(function()
 	local bgURL = "https://raw.githubusercontent.com/erdemomer2755-rgb/Angel-hub/main/background.png"
 	local bgPath = "Obsidian/custom_assets/background.png"
 	local bgFallbackPath = "AngelHub_bg.png"
-	local currentBgTransparency = 0.45
+	local currentBgTransparency = 0.86
 	local currentBgVisible = true
 
 	local function getBackgroundLabel()
@@ -1578,7 +1578,7 @@ task.spawn(function()
 
 					bgBox:AddSlider("AngelHubBgTrans", {
 						Text = "Transparency",
-						Default = 45,
+						Default = 86,
 						Min = 0,
 						Max = 100,
 						Rounding = 0,
