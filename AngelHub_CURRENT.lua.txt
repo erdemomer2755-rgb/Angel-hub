@@ -57,17 +57,17 @@ s = s:gsub("v2%.9", "v1.2")
 s = s:gsub("V2%.9", "V1.2")
 
 -- Crack ve Cracked ifadelerini tamamen kaldir
-s = s:gsub("Welcome to <b><font color=\\\"#fffb00\\\">Resonance crack</font></b>", "Welcome to <b><font color=\\\"#4dabf7\\\">Angel Hub v1.2</font></b>")
-s = s:gsub("cracked by: InLoad and <font color=\\\"#baa4ff\\\">wraith%%.dev</font>", "Official Angel Hub Release")
-s = s:gsub("dont stop using cracks! ts crack is so cool", "Enjoy playing FTAP!")
-s = s:gsub("cracked by Script hub FTAP https://t%%.me/Scriptftap", "Angel Hub v1.2")
-s = s:gsub("https://t%%.me/Scriptftap", "Angel Hub")
+s = s:gsub([[Greetings:AddLabel%({ Text = [^\n]-Welcome to.-}%)]], [[Greetings:AddLabel({ Text = "Welcome to <b><font color=\"#4dabf7\">Angel Hub v1.2</font></b>", DoesWrap = true })]])
+s = s:gsub([[Greetings:AddLabel%({ Text = [^\n]-InLoad.-}%)]], "")
+s = s:gsub([[Greetings:AddLabel%({ Text = [^\n]-cracked by.-}%)]], "")
+s = s:gsub([[Greetings:AddLabel%({ Text = [^\n]-dont stop.-}%)]], "")
+s = s:gsub([[text%.Text = "cracked by Script hub FTAP[^\n]*]], [[text.Text = "Angel Hub v1.2"]])
 s = s:gsub("Resonance crack", "Angel Hub")
 s = s:gsub("Angel Hub crack", "Angel Hub")
 s = s:gsub("angelhub crack", "angelhub")
 s = s:gsub("Angel Hub cracked", "Angel Hub")
 s = s:gsub("angelhub cracked", "angelhub")
-
+s = s:gsub("https://t%%.me/Scriptftap", "Angel Hub")
 s = s:gsub('"rbxassetid://79685990879972"', '"rbxassetid://0"')
 s = s:gsub("Icon = 79685990879972,", "Icon = nil,")
 s = s:gsub(", 79685990879972", "")
@@ -279,6 +279,37 @@ task.spawn(function()
 		end)
 		return figureAssetId
 	end
+
+
+	-- Ekran ve menudeki tum olasi cracked/InLoad yazilarini aninda temizle
+	pcall(function()
+		task.spawn(function()
+			for _ = 1, 120 do
+				local function cleanLabels(root)
+					if not root then return end
+					for _, d in ipairs(root:GetDescendants()) do
+						if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text then
+							local low = d.Text:lower()
+							if low:find("cracked by", 1, true) or low:find("inload", 1, true) or low:find("wraith.dev", 1, true) or low:find("dont stop using cracks", 1, true) or low:find("cracked", 1, true) or (low:find("crack", 1, true) and not low:find("heart", 1, true)) then
+								d.Text = ""
+								d.Visible = false
+								if d.Parent and d.Parent:IsA("Frame") and #d.Parent:GetChildren() <= 2 then
+									d.Parent.Visible = false
+								end
+							end
+						end
+					end
+				end
+				if Library and Library.ScreenGui then
+					cleanLabels(Library.ScreenGui)
+				end
+				pcall(function()
+					cleanLabels(game:GetService("CoreGui"):FindFirstChild("AngelHubUI"))
+				end)
+				task.wait(0.25)
+			end
+		end)
+	end)
 
 	task.defer(function()
 		task.wait(0.5)
