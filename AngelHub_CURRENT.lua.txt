@@ -85,42 +85,53 @@ end
 --// ANGEL HUB - SPIDER TAB (new tab in the middle of the tab list) \\--
 task.spawn(function()
 	local lib
-	for _ = 1, 240 do
+	for _ = 1, 300 do
 		local ok, v = pcall(function() return getgenv().Library end)
-		if ok and type(v) == "table" and v.Window and v.Tabs then lib = v break end
-		task.wait(0.25)
+		if ok and type(v) == "table" and v.Window and v.TabButtons and #v.TabButtons >= 10 then
+			lib = v
+			break
+		end
+		task.wait(0.2)
 	end
-	if not lib then warn("[Angel Hub] Spider tab: library not ready, skipped.") return end
+	if not lib then
+		local ok, v = pcall(function() return getgenv().Library end)
+		if ok and type(v) == "table" and v.Window then lib = v end
+	end
+	if not lib then
+		warn("[Angel Hub] HATA: Library hazir olmadi, sekmeler eklenemedi.")
+		return
+	end
+	task.wait(0.5)
 
 	local Window = lib.Window
-	local Tabs = lib.Tabs
-
-	-- put the tab in the middle (after half of the existing tabs)
-	local order, count = nil, 0
-	for _, child in ipairs(Tabs:GetChildren()) do
-		if child:IsA("TextButton") then count = count + 1 end
-	end
-	if count > 1 then
-		local idx = 0
-		for _, child in ipairs(Tabs:GetChildren()) do
-			if child:IsA("TextButton") then
-				idx = idx + 1
-				if idx == math.floor(count / 2) then order = child.LayoutOrder + 0.5 break end
-			end
-		end
-	end
-
+	local Library = lib
 	local Players = game:GetService("Players")
 	local ReplicatedStorage = game:GetService("ReplicatedStorage")
 	local Workspace = game:GetService("Workspace")
 	local LocalPlayer = Players.LocalPlayer
-	local Library = lib
 
-	local SpiderTab = Window:AddTab("<b>Spider</b>", "bug", "Spiderman 2 vehicle", order)
+	-- Tab siralamasini guvenli sekilde hesapla (GetChildren kullanmadan)
+	local spiderOrder = 6.4
+	local langOrder = 6.6
+	pcall(function()
+		local tbList = Library.TabButtons
+		if tbList and #tbList > 0 then
+			local midIdx = math.floor(#tbList / 2)
+			local midEntry = tbList[midIdx]
+			local baseOrder = (midEntry and midEntry.Button and midEntry.Button.LayoutOrder) or 6
+			spiderOrder = baseOrder + 0.4
+			langOrder = baseOrder + 0.6
+		end
+	end)
 
- -- Spiderman 2: tractor, pallet and four two-segment walking legs.
- do
-  local LP = Players.LocalPlayer
+	print("[Angel Hub] Sekmeler yukleniyor (Spider & Dil)...")
+	local KAOSSpiderToggle, KAOSSpiderLabel1, KAOSSpiderLabel2
+	local okSpider, errSpider = pcall(function()
+		local SpiderTab = Window:AddTab("<b>Spider</b>", "bug", "Spiderman 2 vehicle", spiderOrder)
+
+		-- Spiderman 2: tractor, pallet and four two-segment walking legs.
+		do
+			local LP = Players.LocalPlayer
   local box = (SpiderTab.AddLeftGroupbox and SpiderTab:AddLeftGroupbox("Spiderman 2", "bug")) or (SpiderTab.Left and SpiderTab.Left:AddGroupbox("Spiderman 2", "bug"))
   local notify = function(title, text) local ok, lib = pcall(function() return Library end) if ok and lib and lib.Notify then pcall(function() lib:Notify({ Title = title, Description = text, Time = 5 }) end) end end
   local state={enabled=false,generation=0,working=false,toys={},attachments={},touchConnections={},recoveryTimes={},collisions={},colors={},conn=nil,hum=nil,oldHip=nil,setHip=nil}
@@ -507,10 +518,12 @@ task.spawn(function()
    task.spawn(function()local ok,err=pcall(function()startVehicle(gen)end);state.working=false;if not ok then stopWith(gen,"Vehicle error: "..tostring(err))end end)
   end})
   if Library.OnUnload then Library:OnUnload(function()state.enabled=false;state.generation = state.generation + (1);cleanup()end)end
- end
+	end
+	end)
+	if not okSpider then warn("[Angel Hub] SpiderTab hatasi: " .. tostring(errSpider)) end
 
-	--// ANGEL HUB - MULTI-LANGUAGE SYSTEM (Tüm Diller İçin Dil Seçeneği) \--
-	do
+	--// ANGEL HUB - MULTI-LANGUAGE SYSTEM (Tüm Diller İçin Dil Seçeneği) \\--
+	local okLang, errLang = pcall(function()
 		local languages = {
 			"Türkçe",
 			"English",
@@ -1107,7 +1120,7 @@ task.spawn(function()
 		end
 		scanTabButtons()
 
-		local langOrder = (order and (order + 0.1)) or nil
+		-- langOrder already defined
 		local LanguageTab = Window:AddTab("<b>Language</b>", "globe", "Multi-Language System / Dil Seçenekleri", langOrder)
 		scanTabButtons()
 
@@ -1242,7 +1255,8 @@ task.spawn(function()
 			task.wait(0.5)
 			applyLanguage(defaultLang)
 		end)
-	end
+	end)
+	if not okLang then warn("[Angel Hub] LanguageTab hatasi: " .. tostring(errLang)) end
 end)
 
 print("[Angel Hub] baslatiliyor (menu 5-20 saniye icinde acilir)...")
