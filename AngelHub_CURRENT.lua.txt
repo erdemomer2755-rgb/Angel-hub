@@ -1,5 +1,5 @@
 -- ANGEL HUB 1.2
--- Kurulum: loadstring(game:HttpGet("https://raw.githubusercontent.com/erdemomer2755-rgb/Angel-hub/main/AngelHub_CURRENT.lua"))()
+-- Kurulum: loadstring(game:HttpGet("https://raw.githubusercontent.com/erdemomer2755-rgb/Angel-hub/main/AngelHub_CURRENT.lua.txt"))()
 
 print("[Angel Hub] baslatiliyor...")
 
@@ -497,9 +497,9 @@ task.spawn(function()
    end)
    notify("Spiderman 2","Tractor seat and four jointed spider legs. Controls and replication depend on the game.")
   end
-  box:AddLabel("Reference spider: tractor seat, green pallet and four outward two-piece legs. No reset.",true)
-  box:AddLabel("Needs 10 toy slots. Fast return after contact requires server ownership.",true)
-  box:AddToggle("KAOSSpiderman2",{Text="Enable Spiderman 2",Default=false,Callback=function(value)
+  local KAOSSpiderLabel1 = box:AddLabel("Reference spider: tractor seat, green pallet and four outward two-piece legs. No reset.",true)
+  local KAOSSpiderLabel2 = box:AddLabel("Needs 10 toy slots. Fast return after contact requires server ownership.",true)
+  local KAOSSpiderToggle = box:AddToggle("KAOSSpiderman2",{Text="Enable Spiderman 2",Default=false,Callback=function(value)
    state.generation = state.generation + (1);local gen=state.generation;state.enabled=value;cleanup()
    if not value then return end
    if state.working then stopWith(gen,"Wait for the previous spawn attempt to finish.");return end
@@ -508,6 +508,741 @@ task.spawn(function()
   end})
   if Library.OnUnload then Library:OnUnload(function()state.enabled=false;state.generation = state.generation + (1);cleanup()end)end
  end
+
+	--// ANGEL HUB - MULTI-LANGUAGE SYSTEM (Tüm Diller İçin Dil Seçeneği) \--
+	do
+		local languages = {
+			"Türkçe",
+			"English",
+			"Español",
+			"Português",
+			"Русский",
+			"Deutsch",
+			"Français",
+			"Italiano",
+			"Polski",
+			"العربية",
+			"中文 (简体)",
+			"日本語",
+			"한국어",
+			"Tiếng Việt",
+			"Bahasa Indonesia",
+			"हिन्दी"
+		}
+
+		local localeMap = {
+			tr = "Türkçe",
+			en = "English",
+			es = "Español",
+			pt = "Português",
+			ru = "Русский",
+			de = "Deutsch",
+			fr = "Français",
+			it = "Italiano",
+			pl = "Polski",
+			ar = "العربية",
+			zh = "中文 (简体)",
+			ja = "日本語",
+			ko = "한국어",
+			vi = "Tiếng Việt",
+			id = "Bahasa Indonesia",
+			hi = "हिन्दी"
+		}
+
+		local defaultLang = "Türkçe"
+		pcall(function()
+			local loc = game:GetService("LocalizationService").RobloxLocaleId
+			if loc and type(loc) == "string" then
+				local prefix = loc:sub(1, 2):lower()
+				if localeMap[prefix] then
+					defaultLang = localeMap[prefix]
+				end
+			end
+		end)
+
+		local tabTranslations = {
+			["Türkçe"] = {
+				Home = "Ana Sayfa",
+				Player = "Oyuncu",
+				Combat = "Savaş",
+				Invincibility = "Ölümsüzlük",
+				Target = "Hedef",
+				Blobman = "Blobman",
+				Spider = "Örümcek",
+				Toys = "Oyuncaklar",
+				Visual = "Görsel",
+				["Auto-Clicker"] = "Oto-Tıklayıcı",
+				Keybinds = "Tuş Atamaları",
+				Misc = "Çeşitli",
+				Lists = "Listeler",
+				Settings = "Ayarlar",
+				Language = "Dil"
+			},
+			["English"] = {
+				Home = "Home",
+				Player = "Player",
+				Combat = "Combat",
+				Invincibility = "Invincibility",
+				Target = "Target",
+				Blobman = "Blobman",
+				Spider = "Spider",
+				Toys = "Toys",
+				Visual = "Visual",
+				["Auto-Clicker"] = "Auto-Clicker",
+				Keybinds = "Keybinds",
+				Misc = "Misc",
+				Lists = "Lists",
+				Settings = "Settings",
+				Language = "Language"
+			},
+			["Español"] = {
+				Home = "Inicio",
+				Player = "Jugador",
+				Combat = "Combate",
+				Invincibility = "Invencibilidad",
+				Target = "Objetivo",
+				Blobman = "Blobman",
+				Spider = "Araña",
+				Toys = "Juguetes",
+				Visual = "Visual",
+				["Auto-Clicker"] = "Auto-Clicker",
+				Keybinds = "Teclas",
+				Misc = "Varios",
+				Lists = "Listas",
+				Settings = "Ajustes",
+				Language = "Idioma"
+			},
+			["Português"] = {
+				Home = "Início",
+				Player = "Jogador",
+				Combat = "Combate",
+				Invincibility = "Invencibilidade",
+				Target = "Alvo",
+				Blobman = "Blobman",
+				Spider = "Aranha",
+				Toys = "Brinquedos",
+				Visual = "Visual",
+				["Auto-Clicker"] = "Auto-Clique",
+				Keybinds = "Teclas",
+				Misc = "Diversos",
+				Lists = "Listas",
+				Settings = "Configurações",
+				Language = "Idioma"
+			},
+			["Русский"] = {
+				Home = "Главная",
+				Player = "Игрок",
+				Combat = "Бой",
+				Invincibility = "Неуязвимость",
+				Target = "Цель",
+				Blobman = "Blobman",
+				Spider = "Паук",
+				Toys = "Игрушки",
+				Visual = "Визуал",
+				["Auto-Clicker"] = "Авто-кликер",
+				Keybinds = "Клавиши",
+				Misc = "Разное",
+				Lists = "Списки",
+				Settings = "Настройки",
+				Language = "Язык"
+			},
+			["Deutsch"] = {
+				Home = "Startseite",
+				Player = "Spieler",
+				Combat = "Kampf",
+				Invincibility = "Unbesiegbarkeit",
+				Target = "Ziel",
+				Blobman = "Blobman",
+				Spider = "Spinne",
+				Toys = "Spielzeuge",
+				Visual = "Visuell",
+				["Auto-Clicker"] = "Auto-Klicker",
+				Keybinds = "Tasten",
+				Misc = "Verschiedenes",
+				Lists = "Listen",
+				Settings = "Einstellungen",
+				Language = "Sprache"
+			},
+			["Français"] = {
+				Home = "Accueil",
+				Player = "Joueur",
+				Combat = "Combat",
+				Invincibility = "Invincibilité",
+				Target = "Cible",
+				Blobman = "Blobman",
+				Spider = "Araignée",
+				Toys = "Jouets",
+				Visual = "Visuel",
+				["Auto-Clicker"] = "Auto-Clicker",
+				Keybinds = "Raccourcis",
+				Misc = "Divers",
+				Lists = "Listes",
+				Settings = "Paramètres",
+				Language = "Langue"
+			},
+			["Italiano"] = {
+				Home = "Home",
+				Player = "Giocatore",
+				Combat = "Combattimento",
+				Invincibility = "Invincibilità",
+				Target = "Bersaglio",
+				Blobman = "Blobman",
+				Spider = "Ragno",
+				Toys = "Giocattoli",
+				Visual = "Visuale",
+				["Auto-Clicker"] = "Auto-Clicker",
+				Keybinds = "Tasti",
+				Misc = "Varie",
+				Lists = "Liste",
+				Settings = "Impostazioni",
+				Language = "Lingua"
+			},
+			["Polski"] = {
+				Home = "Główna",
+				Player = "Gracz",
+				Combat = "Walka",
+				Invincibility = "Nieśmiertelność",
+				Target = "Cel",
+				Blobman = "Blobman",
+				Spider = "Pająk",
+				Toys = "Zabawki",
+				Visual = "Wizualne",
+				["Auto-Clicker"] = "Auto-klikacz",
+				Keybinds = "Klawisze",
+				Misc = "Różne",
+				Lists = "Listy",
+				Settings = "Ustawienia",
+				Language = "Język"
+			},
+			["العربية"] = {
+				Home = "الرئيسية",
+				Player = "اللاعب",
+				Combat = "القتال",
+				Invincibility = "الخلود",
+				Target = "الهدف",
+				Blobman = "Blobman",
+				Spider = "العنكبوت",
+				Toys = "الألعاب",
+				Visual = "البصريات",
+				["Auto-Clicker"] = "النقر التلقائي",
+				Keybinds = "الاختصارات",
+				Misc = "متنوع",
+				Lists = "القوائم",
+				Settings = "الإعدادات",
+				Language = "اللغة"
+			},
+			["中文 (简体)"] = {
+				Home = "首页",
+				Player = "玩家",
+				Combat = "战斗",
+				Invincibility = "无敌",
+				Target = "目标",
+				Blobman = "Blobman",
+				Spider = "蜘蛛",
+				Toys = "玩具",
+				Visual = "视觉",
+				["Auto-Clicker"] = "自动点击",
+				Keybinds = "按键绑定",
+				Misc = "杂项",
+				Lists = "列表",
+				Settings = "设置",
+				Language = "语言"
+			},
+			["日本語"] = {
+				Home = "ホーム",
+				Player = "プレイヤー",
+				Combat = "戦闘",
+				Invincibility = "無敵",
+				Target = "ターゲット",
+				Blobman = "Blobman",
+				Spider = "スパイダー",
+				Toys = "おもちゃ",
+				Visual = "視覚",
+				["Auto-Clicker"] = "自動クリック",
+				Keybinds = "キー設定",
+				Misc = "その他",
+				Lists = "リスト",
+				Settings = "設定",
+				Language = "言語"
+			},
+			["한국어"] = {
+				Home = "홈",
+				Player = "플레이어",
+				Combat = "전투",
+				Invincibility = "무적",
+				Target = "대상",
+				Blobman = "Blobman",
+				Spider = "거미",
+				Toys = "장난감",
+				Visual = "시각",
+				["Auto-Clicker"] = "자동 클릭",
+				Keybinds = "단축키",
+				Misc = "기타",
+				Lists = "목록",
+				Settings = "설정",
+				Language = "언어"
+			},
+			["Tiếng Việt"] = {
+				Home = "Trang chủ",
+				Player = "Người chơi",
+				Combat = "Chiến đấu",
+				Invincibility = "Bất tử",
+				Target = "Mục tiêu",
+				Blobman = "Blobman",
+				Spider = "Nhện",
+				Toys = "Đồ chơi",
+				Visual = "Hình ảnh",
+				["Auto-Clicker"] = "Tự động bấm",
+				Keybinds = "Phím tắt",
+				Misc = "Khác",
+				Lists = "Danh sách",
+				Settings = "Cài đặt",
+				Language = "Ngôn ngữ"
+			},
+			["Bahasa Indonesia"] = {
+				Home = "Beranda",
+				Player = "Pemain",
+				Combat = "Pertarungan",
+				Invincibility = "Kebal",
+				Target = "Target",
+				Blobman = "Blobman",
+				Spider = "Laba-laba",
+				Toys = "Mainan",
+				Visual = "Visual",
+				["Auto-Clicker"] = "Klik Otomatis",
+				Keybinds = "Tombol",
+				Misc = "Lain-lain",
+				Lists = "Daftar",
+				Settings = "Pengaturan",
+				Language = "Bahasa"
+			},
+			["हिन्दी"] = {
+				Home = "मुख्य पृष्ठ",
+				Player = "खिलाड़ी",
+				Combat = "लड़ाई",
+				Invincibility = "अमरता",
+				Target = "लक्ष्य",
+				Blobman = "Blobman",
+				Spider = "मकड़ी",
+				Toys = "खिलौने",
+				Visual = "दृश्य",
+				["Auto-Clicker"] = "ऑटो-क्लिकर",
+				Keybinds = "कीबाइंड",
+				Misc = "विविध",
+				Lists = "सूचियाँ",
+				Settings = "सेटिंग्स",
+				Language = "भाषा"
+			}
+		}
+
+		local phraseTranslations = {
+			["Türkçe"] = {
+				langChanged = "Dil değiştirildi: Türkçe",
+				activeText = "Seçili Dil: Türkçe",
+				spiderToggle = "Spiderman 2'yi Etkinleştir",
+				spiderLabel1 = "Örümcek: traktör koltuğu, yeşil palet ve 4 bacak.",
+				spiderLabel2 = "10 oyuncak yuvası gerektirir.",
+				["Menu"] = "Menü",
+				["Watermark"] = "Filigran / Kara Şerit",
+				["Unlock Mouse"] = "Fareyi Serbest Bırak",
+				["Mouse-Lock"] = "Fare Kilidi",
+				["Open Keybind Menu"] = "Tuş Menüsünü Aç",
+				["Only Show Assigned"] = "Yalnızca Atananları Göster",
+				["Display"] = "Görünüm",
+				["Network"] = "Ağ",
+				["Notifications"] = "Bildirimler"
+			},
+			["English"] = {
+				langChanged = "Language changed to: English",
+				activeText = "Active Language: English",
+				spiderToggle = "Enable Spiderman 2",
+				spiderLabel1 = "Reference spider: tractor seat, green pallet and four outward two-piece legs. No reset.",
+				spiderLabel2 = "Needs 10 toy slots. Fast return after contact requires server ownership.",
+				["Menu"] = "Menu",
+				["Watermark"] = "Watermark",
+				["Unlock Mouse"] = "Unlock Mouse",
+				["Mouse-Lock"] = "Mouse-Lock",
+				["Open Keybind Menu"] = "Open Keybind Menu",
+				["Only Show Assigned"] = "Only Show Assigned",
+				["Display"] = "Display",
+				["Network"] = "Network",
+				["Notifications"] = "Notifications"
+			},
+			["Español"] = {
+				langChanged = "Idioma cambiado a: Español",
+				activeText = "Idioma Activo: Español",
+				spiderToggle = "Habilitar Spiderman 2",
+				spiderLabel1 = "Araña: asiento de tractor, paleta verde y 4 patas.",
+				spiderLabel2 = "Requiere 10 ranuras de juguetes.",
+				["Menu"] = "Menú",
+				["Watermark"] = "Marca de agua",
+				["Unlock Mouse"] = "Desbloquear Ratón",
+				["Mouse-Lock"] = "Bloqueo de Ratón",
+				["Open Keybind Menu"] = "Abrir Menú de Teclas",
+				["Only Show Assigned"] = "Solo Mostrar Asignados",
+				["Display"] = "Pantalla",
+				["Network"] = "Red",
+				["Notifications"] = "Notificaciones"
+			},
+			["Português"] = {
+				langChanged = "Idioma alterado para: Português",
+				activeText = "Idioma Ativo: Português",
+				spiderToggle = "Ativar Spiderman 2",
+				spiderLabel1 = "Aranha: assento de trator, palete verde e 4 pernas.",
+				spiderLabel2 = "Requer 10 slots de brinquedos.",
+				["Menu"] = "Menu",
+				["Watermark"] = "Marca d água",
+				["Unlock Mouse"] = "Desbloquear Mouse",
+				["Mouse-Lock"] = "Travar Mouse",
+				["Open Keybind Menu"] = "Abrir Menu de Teclas",
+				["Only Show Assigned"] = "Mostrar Apenas Atribuídos",
+				["Display"] = "Exibição",
+				["Network"] = "Rede",
+				["Notifications"] = "Notificações"
+			},
+			["Русский"] = {
+				langChanged = "Язык изменен на: Русский",
+				activeText = "Текущий язык: Русский",
+				spiderToggle = "Включить Spiderman 2",
+				spiderLabel1 = "Паук: сиденье трактора, зеленый поддон и 4 ноги.",
+				spiderLabel2 = "Требуется 10 слотов игрушек.",
+				["Menu"] = "Меню",
+				["Watermark"] = "Водяной знак",
+				["Unlock Mouse"] = "Разблокировать мышь",
+				["Mouse-Lock"] = "Захват мыши",
+				["Open Keybind Menu"] = "Открыть меню биндов",
+				["Only Show Assigned"] = "Только назначенные",
+				["Display"] = "Дисплей",
+				["Network"] = "Сеть",
+				["Notifications"] = "Уведомления"
+			},
+			["Deutsch"] = {
+				langChanged = "Sprache geändert zu: Deutsch",
+				activeText = "Aktive Sprache: Deutsch",
+				spiderToggle = "Spiderman 2 aktivieren",
+				spiderLabel1 = "Spinne: Traktorsitz, grüne Palette und 4 Beine.",
+				spiderLabel2 = "Benötigt 10 Spielzeug-Slots.",
+				["Menu"] = "Menü",
+				["Watermark"] = "Wasserzeichen",
+				["Unlock Mouse"] = "Maus freigeben",
+				["Mouse-Lock"] = "Maus-Sperre",
+				["Open Keybind Menu"] = "Tastenmenü öffnen",
+				["Only Show Assigned"] = "Nur zugewiesene",
+				["Display"] = "Anzeige",
+				["Network"] = "Netzwerk",
+				["Notifications"] = "Benachrichtigungen"
+			},
+			["Français"] = {
+				langChanged = "Langue changée en : Français",
+				activeText = "Langue active : Français",
+				spiderToggle = "Activer Spiderman 2",
+				spiderLabel1 = "Araignée : siège tracteur, palette verte et 4 pattes.",
+				spiderLabel2 = "Nécessite 10 emplacements de jouets.",
+				["Menu"] = "Menu",
+				["Watermark"] = "Filigrane",
+				["Unlock Mouse"] = "Débloquer la souris",
+				["Mouse-Lock"] = "Verrouillage souris",
+				["Open Keybind Menu"] = "Ouvrir le menu raccourcis",
+				["Only Show Assigned"] = "Assignés uniquement",
+				["Display"] = "Affichage",
+				["Network"] = "Réseau",
+				["Notifications"] = "Notifications"
+			},
+			["Italiano"] = {
+				langChanged = "Lingua cambiata in: Italiano",
+				activeText = "Lingua attiva: Italiano",
+				spiderToggle = "Abilita Spiderman 2",
+				spiderLabel1 = "Ragno: sedile trattore, bancale verde e 4 zampe.",
+				spiderLabel2 = "Richiede 10 slot giocattolo.",
+				["Menu"] = "Menu",
+				["Watermark"] = "Filigrana",
+				["Unlock Mouse"] = "Sblocca mouse",
+				["Mouse-Lock"] = "Blocco mouse",
+				["Open Keybind Menu"] = "Apri menu tasti",
+				["Only Show Assigned"] = "Solo assegnati",
+				["Display"] = "Schermo",
+				["Network"] = "Rete",
+				["Notifications"] = "Notifiche"
+			},
+			["Polski"] = {
+				langChanged = "Zmieniono język na: Polski",
+				activeText = "Aktywny język: Polski",
+				spiderToggle = "Włącz Spiderman 2",
+				spiderLabel1 = "Pająk: fotel traktora, zielona paleta i 4 nogi.",
+				spiderLabel2 = "Wymaga 10 miejsc na zabawki.",
+				["Menu"] = "Menu",
+				["Watermark"] = "Znak wodny",
+				["Unlock Mouse"] = "Odblokuj mysz",
+				["Mouse-Lock"] = "Blokada myszy",
+				["Open Keybind Menu"] = "Otwórz menu klawiszy",
+				["Only Show Assigned"] = "Tylko przypisane",
+				["Display"] = "Ekran",
+				["Network"] = "Sieć",
+				["Notifications"] = "Powiadomienia"
+			},
+			["العربية"] = {
+				langChanged = "تم تغيير اللغة إلى: العربية",
+				activeText = "اللغة النشطة: العربية",
+				spiderToggle = "تفعيل سبايدرمان 2",
+				spiderLabel1 = "العنكبوت: مقعد جرار ولوح أخضر و 4 أرجل.",
+				spiderLabel2 = "يتطلب 10 خانات ألعاب.",
+				["Menu"] = "القائمة",
+				["Watermark"] = "العلامة المائية",
+				["Unlock Mouse"] = "تحرير الفأرة",
+				["Mouse-Lock"] = "قفل الفأرة",
+				["Open Keybind Menu"] = "فتح قائمة الاختصارات",
+				["Only Show Assigned"] = "المعينة فقط",
+				["Display"] = "الشاشة",
+				["Network"] = "الشبكة",
+				["Notifications"] = "الإشعارات"
+			},
+			["中文 (简体)"] = {
+				langChanged = "语言已更改为: 中文",
+				activeText = "当前语言: 中文",
+				spiderToggle = "启用蜘蛛侠 2",
+				spiderLabel1 = "蜘蛛：拖拉机座椅、绿色托盘和四条腿。",
+				spiderLabel2 = "需要 10 个玩具槽位。",
+				["Menu"] = "菜单",
+				["Watermark"] = "水印",
+				["Unlock Mouse"] = "解锁鼠标",
+				["Mouse-Lock"] = "鼠标锁定",
+				["Open Keybind Menu"] = "打开按键菜单",
+				["Only Show Assigned"] = "仅显示已分配",
+				["Display"] = "显示",
+				["Network"] = "网络",
+				["Notifications"] = "通知"
+			},
+			["日本語"] = {
+				langChanged = "言語を変更しました: 日本語",
+				activeText = "現在の言語: 日本語",
+				spiderToggle = "スパイダーマン2を有効化",
+				spiderLabel1 = "スパイダー：トラクターシート、パレット、4本の脚。",
+				spiderLabel2 = "10個のおもちゃスロットが必要です。",
+				["Menu"] = "メニュー",
+				["Watermark"] = "ウォーターマーク",
+				["Unlock Mouse"] = "マウス解除",
+				["Mouse-Lock"] = "マウスロック",
+				["Open Keybind Menu"] = "キー設定メニューを開く",
+				["Only Show Assigned"] = "割り当て済みのみ表示",
+				["Display"] = "表示",
+				["Network"] = "ネットワーク",
+				["Notifications"] = "通知"
+			},
+			["한국어"] = {
+				langChanged = "언어가 변경되었습니다: 한국어",
+				activeText = "현재 언어: 한국어",
+				spiderToggle = "스파이더맨 2 활성화",
+				spiderLabel1 = "거미: 트랙터 시트, 녹색 팔레트 및 4개의 다리.",
+				spiderLabel2 = "10개의 토이 슬롯이 필요합니다.",
+				["Menu"] = "메뉴",
+				["Watermark"] = "워터마크",
+				["Unlock Mouse"] = "마우스 잠금 해제",
+				["Mouse-Lock"] = "마우스 고정",
+				["Open Keybind Menu"] = "키 메뉴 열기",
+				["Only Show Assigned"] = "할당된 항목만 표시",
+				["Display"] = "디스플레이",
+				["Network"] = "네트워크",
+				["Notifications"] = "알림"
+			},
+			["Tiếng Việt"] = {
+				langChanged = "Đã đổi ngôn ngữ sang: Tiếng Việt",
+				activeText = "Ngôn ngữ hiện tại: Tiếng Việt",
+				spiderToggle = "Bật Spiderman 2",
+				spiderLabel1 = "Nhện: ghế máy kéo, pallet xanh và 4 chân.",
+				spiderLabel2 = "Yêu cầu 10 ô đồ chơi.",
+				["Menu"] = "Menu",
+				["Watermark"] = "Hình mờ",
+				["Unlock Mouse"] = "Mở khóa chuột",
+				["Mouse-Lock"] = "Khóa chuột",
+				["Open Keybind Menu"] = "Mở menu phím tắt",
+				["Only Show Assigned"] = "Chỉ hiển thị đã gán",
+				["Display"] = "Hiển thị",
+				["Network"] = "Mạng",
+				["Notifications"] = "Thông báo"
+			},
+			["Bahasa Indonesia"] = {
+				langChanged = "Bahasa diubah ke: Bahasa Indonesia",
+				activeText = "Bahasa Aktif: Bahasa Indonesia",
+				spiderToggle = "Aktifkan Spiderman 2",
+				spiderLabel1 = "Laba-laba: kursi traktor, palet hijau dan 4 kaki.",
+				spiderLabel2 = "Membutuhkan 10 slot mainan.",
+				["Menu"] = "Menu",
+				["Watermark"] = "Tanda air",
+				["Unlock Mouse"] = "Buka Kunci Mouse",
+				["Mouse-Lock"] = "Kunci Mouse",
+				["Open Keybind Menu"] = "Buka Menu Tombol",
+				["Only Show Assigned"] = "Hanya Tampilkan Yang Ditetapkan",
+				["Display"] = "Tampilan",
+				["Network"] = "Jaringan",
+				["Notifications"] = "Notifikasi"
+			},
+			["हिन्दी"] = {
+				langChanged = "भाषा बदलकर कर दी गई: हिन्दी",
+				activeText = "सक्रिय भाषा: हिन्दी",
+				spiderToggle = "स्पाइडरमैन 2 सक्षम करें",
+				spiderLabel1 = "मकड़ी: ट्रैक्टर सीट, हरा फूस और 4 पैर।",
+				spiderLabel2 = "10 खिलौना स्लॉट की आवश्यकता है।",
+				["Menu"] = "मेनू",
+				["Watermark"] = "वॉटरमार्क",
+				["Unlock Mouse"] = "माउस अनलॉक करें",
+				["Mouse-Lock"] = "माउस लॉक",
+				["Open Keybind Menu"] = "कीबाइंड मेनू खोलें",
+				["Only Show Assigned"] = "केवल असाइन किए गए दिखाएं",
+				["Display"] = "डिस्प्ले",
+				["Network"] = "नेटवर्क",
+				["Notifications"] = "सूचनाएं"
+			}
+		}
+
+		local tabLabelMap = {}
+		local function scanTabButtons()
+			if Library.TabButtons then
+				for _, entry in ipairs(Library.TabButtons) do
+					if entry.Label and entry.Label:IsA("TextLabel") and not tabLabelMap[entry.Label] then
+						local raw = entry.Label.Text:gsub("<[^>]+>", ""):gsub("^%s+", ""):gsub("%s+$", "")
+						tabLabelMap[entry.Label] = raw
+					end
+				end
+			end
+		end
+		scanTabButtons()
+
+		local langOrder = (order and (order + 0.1)) or nil
+		local LanguageTab = Window:AddTab("<b>Language</b>", "globe", "Multi-Language System / Dil Seçenekleri", langOrder)
+		scanTabButtons()
+
+		local LangBox = LanguageTab.Left:AddGroupbox("Language / Dil", "globe")
+		local currentInfoLabel = LangBox:AddLabel("Active: " .. defaultLang, true)
+
+		local originalGuiTexts = {}
+		local langDropdown
+		local function applyLanguage(lang)
+			getgenv().AngelHubLanguage = lang
+			local tDict = tabTranslations[lang] or tabTranslations["English"]
+			local pDict = phraseTranslations[lang] or phraseTranslations["English"]
+
+			scanTabButtons()
+			for lbl, raw in pairs(tabLabelMap) do
+				if lbl and lbl.Parent then
+					local trans = tDict[raw] or raw
+					lbl.Text = "<b>" .. trans .. "</b>"
+				end
+			end
+
+			if currentInfoLabel and currentInfoLabel.SetText then
+				pcall(function() currentInfoLabel:SetText((pDict.activeText or "Active: ") .. " " .. lang) end)
+			end
+
+			if KAOSSpiderToggle and KAOSSpiderToggle.SetText then
+				pcall(function() KAOSSpiderToggle:SetText(pDict.spiderToggle) end)
+			end
+			if KAOSSpiderLabel1 and KAOSSpiderLabel1.SetText then
+				pcall(function() KAOSSpiderLabel1:SetText(pDict.spiderLabel1) end)
+			end
+			if KAOSSpiderLabel2 and KAOSSpiderLabel2.SetText then
+				pcall(function() KAOSSpiderLabel2:SetText(pDict.spiderLabel2) end)
+			end
+
+			pcall(function()
+				if Library.ScreenGui then
+					for _, d in ipairs(Library.ScreenGui:GetDescendants()) do
+						if d:IsA("TextLabel") or d:IsA("TextButton") then
+							local raw = originalGuiTexts[d]
+							if raw == nil then
+								raw = d.Text
+								originalGuiTexts[d] = raw
+							end
+							if pDict[raw] then
+								d.Text = pDict[raw]
+							end
+						end
+					end
+				end
+			end)
+
+			pcall(function()
+				if Library and Library.Notify then
+					Library:Notify({
+						Title = "Angel Hub",
+						Description = pDict.langChanged or ("Language: " .. lang),
+						Time = 4
+					})
+				end
+			end)
+		end
+
+		local defaultIndex = 1
+		for i, name in ipairs(languages) do
+			if name == defaultLang then
+				defaultIndex = i
+				break
+			end
+		end
+
+		langDropdown = LangBox:AddDropdown("AngelHubSelectedLang", {
+			Values = languages,
+			Default = defaultIndex,
+			Multi = false,
+			Searchable = true,
+			Text = "Select Language / Dil Seçin",
+			Tooltip = "Choose language for tabs and interface / Arayüz dilini seçin",
+			Callback = function(val)
+				applyLanguage(val)
+			end
+		})
+
+		local QuickBox = LanguageTab.Right:AddGroupbox("Quick Select / Hızlı Seçim", "sparkles")
+		QuickBox:AddLabel("One-click language switch / Hızlı dil seçimi:", true)
+
+		local quickLangs = {
+			{ "🇹🇷 Türkçe", "Türkçe" },
+			{ "🇬🇧 English", "English" },
+			{ "🇪🇸 Español", "Español" },
+			{ "🇧🇷 Português", "Português" },
+			{ "🇷🇺 Русский", "Русский" },
+			{ "🇩🇪 Deutsch", "Deutsch" },
+			{ "🇫🇷 Français", "Français" },
+			{ "🇨🇳 中文", "中文 (简体)" },
+			{ "🇯🇵 日本語", "日本語" },
+			{ "🇸🇦 العربية", "العربية" }
+		}
+
+		for _, item in ipairs(quickLangs) do
+			QuickBox:AddButton(item[1], function()
+				if langDropdown and langDropdown.SetValue then
+					langDropdown:SetValue(item[2])
+				else
+					applyLanguage(item[2])
+				end
+			end)
+		end
+
+		pcall(function()
+			local settingsTab = Library.Tabs and (Library.Tabs["<b>Settings</b>"] or Library.Tabs["Settings"])
+			if settingsTab and settingsTab.Left then
+				local sBox = settingsTab.Left:AddGroupbox("Language / Dil", "globe")
+				sBox:AddDropdown("AngelHubSettingsLang", {
+					Values = languages,
+					Default = defaultIndex,
+					Multi = false,
+					Searchable = true,
+					Text = "Language / Dil",
+					Callback = function(val)
+						if langDropdown and langDropdown.SetValue then
+							langDropdown:SetValue(val)
+						else
+							applyLanguage(val)
+						end
+					end
+				})
+			end
+		end)
+
+		task.defer(function()
+			task.wait(0.5)
+			applyLanguage(defaultLang)
+		end)
+	end
 end)
 
 print("[Angel Hub] baslatiliyor (menu 5-20 saniye icinde acilir)...")
