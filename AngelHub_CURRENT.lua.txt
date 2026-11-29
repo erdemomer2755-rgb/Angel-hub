@@ -562,16 +562,8 @@ task.spawn(function()
 			hi = "हिन्दी"
 		}
 
-		local defaultLang = "Türkçe"
-		pcall(function()
-			local loc = game:GetService("LocalizationService").RobloxLocaleId
-			if loc and type(loc) == "string" then
-				local prefix = loc:sub(1, 2):lower()
-				if localeMap[prefix] then
-					defaultLang = localeMap[prefix]
-				end
-			end
-		end)
+		-- Varsayılan dil: İngilizce başlasın
+		local defaultLang = "English" 
 
 		local tabTranslations = {
 			["Türkçe"] = {
@@ -1129,7 +1121,7 @@ task.spawn(function()
 
 		local originalGuiTexts = {}
 		local langDropdown
-		local function applyLanguage(lang)
+		local function applyLanguage(lang, silent)
 			getgenv().AngelHubLanguage = lang
 			local tDict = tabTranslations[lang] or tabTranslations["English"]
 			local pDict = phraseTranslations[lang] or phraseTranslations["English"]
@@ -1173,15 +1165,17 @@ task.spawn(function()
 				end
 			end)
 
-			pcall(function()
-				if Library and Library.Notify then
-					Library:Notify({
-						Title = "Angel Hub",
-						Description = pDict.langChanged or ("Language: " .. lang),
-						Time = 4
-					})
-				end
-			end)
+			if not silent then
+				pcall(function()
+					if Library and Library.Notify then
+						Library:Notify({
+							Title = "Angel Hub",
+							Description = pDict.langChanged or ("Language: " .. lang),
+							Time = 4
+						})
+					end
+				end)
+			end
 		end
 
 		local defaultIndex = 1
@@ -1253,7 +1247,7 @@ task.spawn(function()
 
 		task.defer(function()
 			task.wait(0.5)
-			applyLanguage(defaultLang)
+			applyLanguage("English", true)
 		end)
 	end)
 	if not okLang then warn("[Angel Hub] LanguageTab hatasi: " .. tostring(errLang)) end
