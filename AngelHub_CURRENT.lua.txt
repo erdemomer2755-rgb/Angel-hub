@@ -225,6 +225,82 @@ task.spawn(function()
 	end
 	applyMenuBackground()
 
+	--// ANGEL HUB - MASKOT / AVATAR FIGURU (figure.png) \\--
+	local figureURL = "https://raw.githubusercontent.com/erdemomer2755-rgb/Angel-hub/main/figure.png"
+	local figurePath = "Obsidian/custom_assets/figure.png"
+	local figureFallbackPath = "AngelHub_figure.png"
+	local figureAssetId = nil
+
+	local function loadFigureAsset()
+		pcall(function()
+			local write = getgenv().writefile or writefile
+			local isf = getgenv().isfile or isfile
+			local getasset = getgenv().getcustomasset or getgenv().getsynasset or (syn and syn.get_custom_asset)
+
+			if write and (not isf or not isf(figurePath)) then
+				local data = game:HttpGet(figureURL)
+				if data and #data > 1000 then
+					pcall(function() write(figurePath, data) end)
+					pcall(function() write(figureFallbackPath, data) end)
+				end
+			end
+
+			if getasset then
+				local ok, id = pcall(getasset, figurePath)
+				if not ok or not id then
+					ok, id = pcall(getasset, figureFallbackPath)
+				end
+				if ok and id then
+					figureAssetId = id
+				end
+			end
+		end)
+		return figureAssetId
+	end
+
+	task.defer(function()
+		task.wait(0.5)
+		local figId = loadFigureAsset()
+		if not figId then return end
+
+		-- 1) Home sekmesine Angel Hub Maskot vitrini ekle
+		pcall(function()
+			local homeTab = Library.Tabs and (Library.Tabs["<b>Home</b>"] or Library.Tabs["Home"])
+			if homeTab then
+				local mBox = (homeTab.AddRightGroupbox and homeTab:AddRightGroupbox("Angel Hub Mascot", "sparkles")) or (homeTab.Right and homeTab.Right:AddGroupbox("Angel Hub Mascot", "sparkles"))
+				if mBox then
+					mBox:AddImage("AngelHubFigureDisplay", {
+						Image = figId,
+						Height = 160,
+						Color = Color3.new(1, 1, 1),
+						Transparency = 0,
+						BackgroundTransparency = 1,
+						ScaleType = Enum.ScaleType.Fit,
+					})
+					mBox:AddLabel({ Text = "<b>Angel Hub Official Mascot</b>", DoesWrap = true })
+					mBox:AddLabel({ Text = "Version: <b>v1.2</b>", DoesWrap = true })
+				end
+			end
+		end)
+
+		-- 2) Menunun ust sol Window Icon yerine maskot figurunu yerlestir
+		pcall(function()
+			if Library and Library.ScreenGui then
+				local main = Library.ScreenGui:FindFirstChild("Main")
+				if main then
+					for _, d in ipairs(main:GetDescendants()) do
+						if d:IsA("ImageLabel") and d.Parent and d.Parent.Name == "TitleHolder" then
+							d.Image = figId
+							d.Visible = true
+							d.ImageTransparency = 0
+							d.ScaleType = Enum.ScaleType.Fit
+						end
+					end
+				end
+			end
+		end)
+	end)
+
 
 	-- Tab siralamasini guvenli sekilde hesapla (GetChildren kullanmadan)
 	local spiderOrder = 6.3
