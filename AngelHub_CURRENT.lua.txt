@@ -168,23 +168,13 @@ s = replaceLiteral(s, [=[WindowTitle = New("TextLabel", {
         local WindowLogo = New("ImageLabel", {
             Name = "AngelHubTitleLogo",
             BackgroundTransparency = 1,
-            Size = UDim2.fromOffset(36, 36),
+            Size = UDim2.fromOffset(42, 42),
             Image = "",
             ScaleType = Enum.ScaleType.Fit,
             LayoutOrder = 2,
             Parent = TitleHolder,
         })
         Library.WindowLogo = WindowLogo]=])
-
--- FTAP motoru (tbl12) API erisimini global genislet
-s = s:gsub("tbl12 = %{%}", "tbl12 = {} getgenv().FTAP_tbl12 = tbl12")
-
--- Slot makineleri hazir olana kadar bekle (nil index hatasini onle)
-s = s:gsub([=[local handle = workspace%.Slots%:GetChildren%(%)%[1%]%.SlotHandle%.Handle]=], [=[repeat task.wait(0.2) until workspace:FindFirstChild("Slots") and #workspace.Slots:GetChildren() >= 5
-			local handle = workspace.Slots:GetChildren()[1].SlotHandle.Handle]=])
-
--- Slotlar beklemedeyken dongunun sonsuza kadar kilitlenmesini engelle
-s = s:gsub([=[repeat%s*task%.wait%(%)%s*until not tbl8%.AutoSlot]=], "task.wait(2.5)")
 
 -- 4) Derle ve calistir
 local fn, err = loadstring(s, "@AngelHub")
@@ -536,7 +526,7 @@ task.spawn(function()
 												titleLogo = Instance.new("ImageLabel")
 												titleLogo.Name = "AngelHubTitleLogo"
 												titleLogo.BackgroundTransparency = 1
-												titleLogo.Size = UDim2.fromOffset(36, 36)
+												titleLogo.Size = UDim2.fromOffset(42, 42)
 												titleLogo.ScaleType = Enum.ScaleType.Fit
 												titleLogo.Parent = parent
 											end
@@ -544,7 +534,7 @@ task.spawn(function()
 											titleLogo.LayoutOrder = 2
 											titleLogo.Visible = true
 											titleLogo.ImageTransparency = 0
-											titleLogo.Size = UDim2.fromOffset(36, 36)
+											titleLogo.Size = UDim2.fromOffset(42, 42)
 
 											for _, sib in ipairs(parent:GetChildren()) do
 												if sib ~= desc and sib ~= titleLogo and sib ~= layout then
@@ -571,7 +561,6 @@ task.spawn(function()
 
 	-- Tab siralamasini guvenli sekilde hesapla (GetChildren kullanmadan)
 	local spiderOrder = 6.3
-	local farmOrder = 6.4
 	local musicOrder = 6.5
 	local langOrder = 6.7
 	pcall(function()
@@ -581,7 +570,6 @@ task.spawn(function()
 			local midEntry = tbList[midIdx]
 			local baseOrder = (midEntry and midEntry.Button and midEntry.Button.LayoutOrder) or 6
 			spiderOrder = baseOrder + 0.3
-			farmOrder = baseOrder + 0.4
 			musicOrder = baseOrder + 0.5
 			langOrder = baseOrder + 0.7
 		end
@@ -986,337 +974,6 @@ task.spawn(function()
 	end)
 	if not okSpider then warn("[Angel Hub] SpiderTab hatasi: " .. tostring(errSpider)) end
 
-	--// ANGEL HUB - MONEY FARM (COIN & SLOT AUTOMATION) \\--
-	local okFarm, errFarm = pcall(function()
-		local TeleportService = game:GetService("TeleportService")
-		local HttpService = game:GetService("HttpService")
-
-		local autoCollectCoins = false
-		local autoSpinSlots = false
-		local autoServerHop = false
-		local farmDelay = 0.3
-		local sessionCoinsCollected = 0
-
-		local FarmTab = Window:AddTab("<b>Money Farm</b>", "coins", "Coin & Money Farming", farmOrder)
-		local LeftBox = (FarmTab.AddLeftGroupbox and FarmTab:AddLeftGroupbox("Auto Farm", "coins")) or (FarmTab.Left and FarmTab.Left:AddGroupbox("Auto Farm", "coins"))
-		local RightBox = (FarmTab.AddRightGroupbox and FarmTab:AddRightGroupbox("Stats & Tools", "banknote")) or (FarmTab.Right and FarmTab.Right:AddGroupbox("Stats & Tools", "banknote"))
-
-		-- Helper: Get current player coin count
-		local function getPlayerCoins()
-			local amount = nil
-			pcall(function()
-				local pGui = LocalPlayer:FindFirstChildOfClass("PlayerGui") or LocalPlayer:FindFirstChild("PlayerGui")
-				local menuGui = pGui and pGui:FindFirstChild("MenuGui")
-				local topRight = menuGui and menuGui:FindFirstChild("TopRight")
-				local coinsFrame = topRight and topRight:FindFirstChild("CoinsFrame")
-				local coinsDisplay = coinsFrame and coinsFrame:FindFirstChild("CoinsDisplay")
-				local coinsLabel = coinsDisplay and coinsDisplay:FindFirstChild("Coins")
-				if coinsLabel and coinsLabel:IsA("TextLabel") then
-					amount = coinsLabel.Text
-				end
-			end)
-			if not amount then
-				pcall(function()
-					local leaderstats = LocalPlayer:FindFirstChild("leaderstats")
-					local c = leaderstats and (leaderstats:FindFirstChild("Coins") or leaderstats:FindFirstChild("Money"))
-					if c then amount = tostring(c.Value) end
-				end)
-			end
-			return amount or "?"
-		end
-
-		-- Helper: Find all coin items on the map
-		local function findMapCoins()
-			local found = {}
-			pcall(function()
-				for _, child in ipairs(Workspace:GetChildren()) do
-					if child.Name == "Coin5" or child.Name == "Coin10" or child.Name == "Coin25" or child.Name:find("Coin") then
-						local sp = child:FindFirstChild("SoundPart") or child:FindFirstChildWhichIsA("BasePart") or (child:IsA("BasePart") and child)
-						if sp and sp:IsA("BasePart") then
-							table.insert(found, { model = child, part = sp })
-						end
-					end
-				end
-
-				for _, folderName in ipairs({"Debris", "Coins", "SpawnedCoins", "MapCoins", "Items"}) do
-					local f = Workspace:FindFirstChild(folderName)
-					if f then
-						for _, child in ipairs(f:GetChildren()) do
-							if child.Name:find("Coin") then
-								local sp = child:FindFirstChild("SoundPart") or child:FindFirstChildWhichIsA("BasePart") or (child:IsA("BasePart") and child)
-								if sp and sp:IsA("BasePart") then
-									table.insert(found, { model = child, part = sp })
-								end
-							end
-						end
-					end
-				end
-			end)
-			return found
-		end
-
-		-- Helper: Collect a specific coin
-		local function collectCoin(item, root)
-			local sp = item.part
-			if not sp or not sp.Parent or not root then return false end
-			local firetouch = firetouchinterest or (getgenv and getgenv().firetouchinterest)
-			if firetouch then
-				pcall(firetouch, root, sp, 0)
-				pcall(firetouch, root, sp, 1)
-				return true
-			else
-				pcall(function()
-					sp.CFrame = root.CFrame
-				end)
-				return true
-			end
-		end
-
-		-- Helper: Spin all ready slot machines with official FTAP SNO bypass
-		local function spinReadySlots()
-			local spun = 0
-			pcall(function()
-				local FTAP = getgenv().FTAP_tbl12
-				local slotsFolder = Workspace:FindFirstChild("Slots")
-				if not slotsFolder then return end
-
-				for _, slot in ipairs(slotsFolder:GetChildren()) do
-					pcall(function()
-						local slotHandle = slot:FindFirstChild("SlotHandle")
-						local handlePart = slotHandle and slotHandle:FindFirstChild("Handle")
-						local screen = slot:FindFirstChild("Screen")
-						local slotGui = screen and screen:FindFirstChild("SlotGui")
-						local timeLeft = slotGui and slotGui:FindFirstChild("TimeLeftFrame")
-						local timeText = timeLeft and timeLeft:FindFirstChild("TimeText")
-						local lightBall = slotHandle and slotHandle:FindFirstChild("LightBall")
-
-						local isReady = false
-						if timeText and timeText:IsA("TextLabel") then
-							if timeText.Text == "0:00" or timeText.Text == "" or not timeText.Visible then
-								isReady = true
-							end
-						elseif lightBall and lightBall:IsA("BasePart") and lightBall.Material == Enum.Material.Neon then
-							isReady = true
-						elseif not timeText then
-							isReady = true
-						end
-
-						if isReady and handlePart and handlePart:IsA("BasePart") then
-							if FTAP and FTAP.SNO then
-								local ok = FTAP.SNO(handlePart)
-								if ok then
-									spun = spun + (1)
-									task.wait(0.2)
-								end
-							else
-								local char = LocalPlayer.Character
-								local root = char and (char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso"))
-								local firetouch = firetouchinterest or (getgenv and getgenv().firetouchinterest)
-								if firetouch and root then
-									pcall(firetouch, root, handlePart, 0)
-									pcall(firetouch, root, handlePart, 1)
-									spun = spun + (1)
-								end
-							end
-						end
-					end)
-				end
-			end)
-			return spun
-		end
-
-		-- Helper: Collect all coins once and spin ready slots
-		local function collectAllOnce()
-			local char = LocalPlayer.Character
-			local root = char and (char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso"))
-			local count = 0
-			if root then
-				local list = findMapCoins()
-				for _, item in ipairs(list) do
-					if collectCoin(item, root) then
-						count = count + (1)
-					end
-				end
-			end
-			local sCount = spinReadySlots()
-			count = count + (sCount)
-			if count > 0 then
-				sessionCoinsCollected = sessionCoinsCollected + (count)
-			end
-			return count
-		end
-
-		-- Helper: Server Hop
-		local function doServerHop()
-			pcall(function()
-				local FTAP = getgenv().FTAP_tbl12
-				if FTAP and FTAP.ServerHop then
-					FTAP.ServerHop()
-					return
-				end
-			end)
-			local placeId = game.PlaceId
-			local serversUrl = "https://games.roblox.com/v1/games/" .. placeId .. "/servers/Public?sortOrder=Desc&limit=100"
-			local ok, res = pcall(function() return game:HttpGet(serversUrl) end)
-			if ok and res then
-				local okDecode, data = pcall(function() return HttpService:JSONDecode(res) end)
-				if okDecode and data and data.data then
-					local candidates = {}
-					for _, s in ipairs(data.data) do
-						if s.playing and s.maxPlayers and s.playing < s.maxPlayers and s.id ~= game.JobId then
-							table.insert(candidates, s.id)
-						end
-					end
-					if #candidates > 0 then
-						local chosen = candidates[math.random(1, #candidates)]
-						TeleportService:TeleportToPlaceInstance(placeId, chosen, LocalPlayer)
-						return
-					end
-				end
-			end
-			TeleportService:Teleport(placeId, LocalPlayer)
-		end
-
-		-- GUI CONTROLS: Left Box
-		LeftBox:AddToggle("AngelHubAutoCoins", {
-			Text = "Auto Collect Coins",
-			Default = false,
-			Tooltip = "Automatically collects all coin drops on the map",
-			Callback = function(val)
-				autoCollectCoins = val
-			end
-		})
-
-		LeftBox:AddToggle("AngelHubAutoSlots", {
-			Text = "Auto Spin Slots",
-			Default = false,
-			Tooltip = "Automatically pulls slot machine handles when ready for massive coin rewards",
-			Callback = function(val)
-				autoSpinSlots = val
-				pcall(function()
-					local FTAP = getgenv().FTAP_tbl12
-					if FTAP and FTAP.SetRuntimeToggle then
-						FTAP.SetRuntimeToggle("AutoSlot", val)
-					end
-				end)
-			end
-		})
-
-		LeftBox:AddSlider("AngelHubFarmDelay", {
-			Text = "Farm Speed",
-			Default = 3,
-			Min = 1,
-			Max = 20,
-			Rounding = 0,
-			Suffix = "ds",
-			Tooltip = "Delay between collection cycles (1ds = 0.1s)",
-			Callback = function(val)
-				farmDelay = val / 10
-			end
-		})
-
-		LeftBox:AddButton({
-			Text = "Collect All Coins Now",
-			Tooltip = "Instantly collects all coins currently detected on the map",
-			Func = function()
-				local collected = collectAllOnce()
-				if Library and Library.Notify then
-					Library:Notify({
-						Title = "Money Farm",
-						Description = "Collected " .. tostring(collected) .. " coins!",
-						Time = 3
-					})
-				end
-			end
-		})
-
-		-- GUI CONTROLS: Right Box
-		local coinsStatusLabel = RightBox:AddLabel("Coins: Loading...", true)
-		local mapCoinsLabel = RightBox:AddLabel("Coins on Map: 0", true)
-		local slotStatusLabel = RightBox:AddLabel("Slots Status: Checking...", true)
-		local sessionLabel = RightBox:AddLabel("Session Farmed: 0 drops", true)
-
-		RightBox:AddToggle("AngelHubAutoHop", {
-			Text = "Auto Server Hop",
-			Default = false,
-			Tooltip = "Switches to another server when all slots are on cooldown and map coins are cleared",
-			Callback = function(val)
-				autoServerHop = val
-			end
-		})
-
-		RightBox:AddButton({
-			Text = "Server Hop Now",
-			Tooltip = "Immediately teleports to a fresh server with fresh slots and coins",
-			Func = function()
-				if Library and Library.Notify then
-					Library:Notify({
-						Title = "Server Hop",
-						Description = "Finding a new server...",
-						Time = 3
-					})
-				end
-				doServerHop()
-			end
-		})
-
-		-- BACKGROUND WORKER LOOP
-		task.spawn(function()
-			local hopCooldownCounter = 0
-			while not Library.Unloaded do
-				task.wait(math.max(0.1, farmDelay))
-
-				-- Update status labels
-				pcall(function()
-					if coinsStatusLabel and coinsStatusLabel.SetText then
-						coinsStatusLabel:SetText("Coins: " .. tostring(getPlayerCoins()))
-					end
-					local mapCoins = findMapCoins()
-					if mapCoinsLabel and mapCoinsLabel.SetText then
-						mapCoinsLabel:SetText("Coins on Map: " .. tostring(#mapCoins))
-					end
-					if sessionLabel and sessionLabel.SetText then
-						sessionLabel:SetText("Session Farmed: " .. tostring(sessionCoinsCollected) .. " drops")
-					end
-				end)
-
-				-- Auto Collect Coins
-				if autoCollectCoins then
-					collectAllOnce()
-				end
-
-				-- Auto Spin Slots
-				local slotsSpun = 0
-				if autoSpinSlots then
-					slotsSpun = spinReadySlots()
-					pcall(function()
-						if slotStatusLabel and slotStatusLabel.SetText then
-							if slotsSpun > 0 then
-								slotStatusLabel:SetText("Slots: Spun " .. tostring(slotsSpun) .. " machines!")
-							else
-								slotStatusLabel:SetText("Slots: Waiting for cooldown...")
-							end
-						end
-					end)
-				end
-
-				-- Auto Server Hop check
-				if autoServerHop then
-					local mapCoins = findMapCoins()
-					if #mapCoins == 0 then
-						hopCooldownCounter = hopCooldownCounter + (1)
-						if hopCooldownCounter >= 15 then
-							hopCooldownCounter = 0
-							doServerHop()
-						end
-					else
-						hopCooldownCounter = 0
-					end
-				end
-			end
-		end)
-	end)
-	if not okFarm then warn("[Angel Hub] MoneyFarm hatasi: " .. tostring(errFarm)) end
 
 
 	--// ANGEL HUB - PHONK MUSIC PLAYER \\--
@@ -1561,7 +1218,6 @@ task.spawn(function()
 				Blobman = "Blobman",
 				Spider = "Örümcek",
 				Music = "Müzik",
-				["Money Farm"] = "Para Çiftliği",
 				Toys = "Oyuncaklar",
 				Visual = "Görsel",
 				["Auto-Clicker"] = "Oto-Tıklayıcı",
@@ -1580,7 +1236,6 @@ task.spawn(function()
 				Blobman = "Blobman",
 				Spider = "Spider",
 				Music = "Music",
-				["Money Farm"] = "Money Farm",
 				Toys = "Toys",
 				Visual = "Visual",
 				["Auto-Clicker"] = "Auto-Clicker",
@@ -1599,7 +1254,6 @@ task.spawn(function()
 				Blobman = "Blobman",
 				Spider = "Araña",
 				Music = "Música",
-				["Money Farm"] = "Granja de Dinero",
 				Toys = "Juguetes",
 				Visual = "Visual",
 				["Auto-Clicker"] = "Auto-Clicker",
@@ -1636,7 +1290,6 @@ task.spawn(function()
 				Blobman = "Blobman",
 				Spider = "Паук",
 				Music = "Музыка",
-				["Money Farm"] = "Фарм Денег",
 				Toys = "Игрушки",
 				Visual = "Визуал",
 				["Auto-Clicker"] = "Авто-кликер",
@@ -1655,7 +1308,6 @@ task.spawn(function()
 				Blobman = "Blobman",
 				Spider = "Spinne",
 				Music = "Musik",
-				["Money Farm"] = "Geld-Farm",
 				Toys = "Spielzeuge",
 				Visual = "Visuell",
 				["Auto-Clicker"] = "Auto-Klicker",
@@ -1674,7 +1326,6 @@ task.spawn(function()
 				Blobman = "Blobman",
 				Spider = "Araignée",
 				Music = "Musique",
-				["Money Farm"] = "Ferme d Argent",
 				Toys = "Jouets",
 				Visual = "Visuel",
 				["Auto-Clicker"] = "Auto-Clicker",
@@ -1693,7 +1344,6 @@ task.spawn(function()
 				Blobman = "Blobman",
 				Spider = "Ragno",
 				Music = "Musica",
-				["Money Farm"] = "Farm di Soldi",
 				Toys = "Giocattoli",
 				Visual = "Visuale",
 				["Auto-Clicker"] = "Auto-Clicker",
@@ -1712,7 +1362,6 @@ task.spawn(function()
 				Blobman = "Blobman",
 				Spider = "Pająk",
 				Music = "Muzyka",
-				["Money Farm"] = "Farma Pieniędzy",
 				Toys = "Zabawki",
 				Visual = "Wizualne",
 				["Auto-Clicker"] = "Auto-klikacz",
@@ -1731,7 +1380,6 @@ task.spawn(function()
 				Blobman = "Blobman",
 				Spider = "العنكبوت",
 				Music = "الموسيقى",
-				["Money Farm"] = "مزرعة الأموال",
 				Toys = "الألعاب",
 				Visual = "البصريات",
 				["Auto-Clicker"] = "النقر التلقائي",
@@ -1750,7 +1398,6 @@ task.spawn(function()
 				Blobman = "Blobman",
 				Spider = "蜘蛛",
 				Music = "音乐",
-				["Money Farm"] = "金币农场",
 				Toys = "玩具",
 				Visual = "视觉",
 				["Auto-Clicker"] = "自动点击",
@@ -1769,7 +1416,6 @@ task.spawn(function()
 				Blobman = "Blobman",
 				Spider = "スパイダー",
 				Music = "音楽",
-				["Money Farm"] = "お金ファーム",
 				Toys = "おもちゃ",
 				Visual = "視覚",
 				["Auto-Clicker"] = "自動クリック",
@@ -1788,7 +1434,6 @@ task.spawn(function()
 				Blobman = "Blobman",
 				Spider = "거미",
 				Music = "음악",
-				["Money Farm"] = "돈 파밍",
 				Toys = "장난감",
 				Visual = "시각",
 				["Auto-Clicker"] = "자동 클릭",
@@ -1807,7 +1452,6 @@ task.spawn(function()
 				Blobman = "Blobman",
 				Spider = "Nhện",
 				Music = "Âm nhạc",
-				["Money Farm"] = "Nông trại tiền",
 				Toys = "Đồ chơi",
 				Visual = "Hình ảnh",
 				["Auto-Clicker"] = "Tự động bấm",
@@ -1844,7 +1488,6 @@ task.spawn(function()
 				Blobman = "Blobman",
 				Spider = "मकड़ी",
 				Music = "संगीत",
-				["Money Farm"] = "पैसा फार्म",
 				Toys = "खिलौने",
 				Visual = "दृश्य",
 				["Auto-Clicker"] = "ऑटो-क्लिकर",
