@@ -320,6 +320,42 @@ task.spawn(function()
 		return figureAssetId
 	end
 
+	--// ANGEL HUB - RESMI LOGO (logo.png) \\--
+	local logoURL = "https://raw.githubusercontent.com/erdemomer2755-rgb/Angel-hub/main/logo.png?v=2"
+	local logoPath = "Obsidian/custom_assets/logo.png"
+	local logoFallbackPath = "AngelHub_logo.png"
+	local logoAssetId = nil
+
+	local function loadLogoAsset()
+		pcall(function()
+			local write = getgenv().writefile or writefile
+			local isf = getgenv().isfile or isfile
+			local getasset = getgenv().getcustomasset or getgenv().getsynasset or (syn and syn.get_custom_asset)
+
+			if write then
+				if not isf or not isf(logoPath) then
+					local data = game:HttpGet(logoURL)
+					if data and #data > 1000 then
+						pcall(function() write(logoPath, data) end)
+						pcall(function() write(logoFallbackPath, data) end)
+					end
+				end
+			end
+
+			if getasset then
+				local ok, id = pcall(getasset, logoPath)
+				if not ok or not id then
+					ok, id = pcall(getasset, logoFallbackPath)
+				end
+				if ok and id then
+					logoAssetId = id
+				end
+			end
+		end)
+		return logoAssetId
+	end
+
+
 
 	-- Ekran ve menudeki tum olasi cracked/InLoad yazilarini aninda temizle
 	pcall(function()
@@ -354,23 +390,36 @@ task.spawn(function()
 	task.defer(function()
 		task.wait(0.5)
 		local figId = loadFigureAsset()
-		if not figId then return end
+		local logoId = loadLogoAsset()
 
-		-- 1) Home sekmesine Angel Hub Maskot vitrini ekle
+		-- 1) Home sekmesine Angel Hub Logo ve Maskot vitrini ekle
 		pcall(function()
 			local homeTab = Library.Tabs and (Library.Tabs["<b>Home</b>"] or Library.Tabs["Home"])
 			if homeTab then
-				local mBox = (homeTab.AddRightGroupbox and homeTab:AddRightGroupbox("Angel Hub Mascot", "sparkles")) or (homeTab.Right and homeTab.Right:AddGroupbox("Angel Hub Mascot", "sparkles"))
+				local mBox = (homeTab.AddRightGroupbox and homeTab:AddRightGroupbox("Angel Hub Official", "sparkles")) or (homeTab.Right and homeTab.Right:AddGroupbox("Angel Hub Official", "sparkles"))
 				if mBox then
-					mBox:AddImage("AngelHubFigureDisplay", {
-						Image = figId,
-						Height = 160,
-						Color = Color3.new(1, 1, 1),
-						Transparency = 0,
-						BackgroundTransparency = 1,
-						ScaleType = Enum.ScaleType.Fit,
-					})
-					mBox:AddLabel({ Text = "<b>Angel Hub Official Mascot</b>", DoesWrap = true })
+					if logoId then
+						mBox:AddImage("AngelHubLogoDisplay", {
+							Image = logoId,
+							Height = 125,
+							Color = Color3.new(1, 1, 1),
+							Transparency = 0,
+							BackgroundTransparency = 1,
+							ScaleType = Enum.ScaleType.Fit,
+						})
+						mBox:AddLabel({ Text = "<b>Official Emblem & Logo</b>", DoesWrap = true })
+					end
+					if figId then
+						mBox:AddImage("AngelHubFigureDisplay", {
+							Image = figId,
+							Height = 145,
+							Color = Color3.new(1, 1, 1),
+							Transparency = 0,
+							BackgroundTransparency = 1,
+							ScaleType = Enum.ScaleType.Fit,
+						})
+						mBox:AddLabel({ Text = "<b>Angel Hub Mascot</b>", DoesWrap = true })
+					end
 					mBox:AddLabel({ Text = "Version: <b>v1.2</b>", DoesWrap = true })
 					mBox:AddLabel({ Text = "<b>👑 Creator:</b> <font color=\"#4dabf7\">erdemomer2755</font>", DoesWrap = true })
 				end
@@ -415,21 +464,27 @@ task.spawn(function()
 			end
 		end)
 
-		-- 2) Menunun ust sol Window Icon yerine maskot figurunu yerlestir
+		-- 2) Menunun ust sol Window Icon yerine resmi Angel Hub logosunu yerlestir
 		pcall(function()
-			if Library and Library.ScreenGui then
-				local main = Library.ScreenGui:FindFirstChild("Main")
-				if main then
-					for _, d in ipairs(main:GetDescendants()) do
-						if d:IsA("ImageLabel") and d.Parent and d.Parent.Name == "TitleHolder" then
-							d.Image = figId
-							d.Visible = true
-							d.ImageTransparency = 0
-							d.ScaleType = Enum.ScaleType.Fit
+			task.spawn(function()
+				for _ = 1, 10 do
+					local iconAsset = logoId or figId
+					if iconAsset and Library and Library.ScreenGui then
+						local main = Library.ScreenGui:FindFirstChild("Main")
+						if main then
+							for _, d in ipairs(main:GetDescendants()) do
+								if d:IsA("ImageLabel") and d.Parent and d.Parent.Name == "TitleHolder" then
+									d.Image = iconAsset
+									d.Visible = true
+									d.ImageTransparency = 0
+									d.ScaleType = Enum.ScaleType.Fit
+								end
+							end
 						end
 					end
+					task.wait(0.5)
 				end
-			end
+			end)
 		end)
 	end)
 
