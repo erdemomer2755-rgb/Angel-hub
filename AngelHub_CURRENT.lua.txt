@@ -575,10 +575,10 @@ task.spawn(function()
 		end
 
 		local MusicTab = Window:AddTab("<b>Music</b>", "disc-3", "Phonk Music Player", musicOrder)
-		local MusicBox = (MusicTab.AddLeftGroupbox and MusicTab:AddLeftGroupbox("Phonk Müzik Çalar", "disc-3")) or (MusicTab.Left and MusicTab.Left:AddGroupbox("Phonk Müzik Çalar", "disc-3"))
-		local ControlBox = (MusicTab.AddRightGroupbox and MusicTab:AddRightGroupbox("Parça & Özel ID", "sliders-horizontal")) or (MusicTab.Right and MusicTab.Right:AddGroupbox("Parça & Özel ID", "sliders-horizontal"))
+		local MusicBox = (MusicTab.AddLeftGroupbox and MusicTab:AddLeftGroupbox("Phonk Music Player", "disc-3")) or (MusicTab.Left and MusicTab.Left:AddGroupbox("Phonk Music Player", "disc-3"))
+		local ControlBox = (MusicTab.AddRightGroupbox and MusicTab:AddRightGroupbox("Track Controls & Custom ID", "sliders-horizontal")) or (MusicTab.Right and MusicTab.Right:AddGroupbox("Track Controls & Custom ID", "sliders-horizontal"))
 
-		local trackInfoLabel = MusicBox:AddLabel("Şu anki: " .. phonkTracks[1].name, true)
+		local trackInfoLabel = MusicBox:AddLabel("Current: " .. phonkTracks[1].name, true)
 
 		local function playTrack(id, name)
 			currentTrackId = tostring(id)
@@ -589,7 +589,7 @@ task.spawn(function()
 				snd:Play()
 			end
 			if trackInfoLabel and trackInfoLabel.SetText then
-				pcall(function() trackInfoLabel:SetText("Şu anki: " .. (name or id)) end)
+				pcall(function() trackInfoLabel:SetText("Current: " .. (name or id)) end)
 			end
 		end
 
@@ -598,8 +598,8 @@ task.spawn(function()
 			Default = 1,
 			Multi = false,
 			Searchable = true,
-			Text = "Phonk Şarkısı Seç",
-			Tooltip = "Çalmak istediğin Phonk şarkısını seç",
+			Text = "Select Phonk Track",
+			Tooltip = "Choose a phonk track to play",
 			Callback = function(val)
 				if phonkMap[val] then
 					for idx, t in ipairs(phonkTracks) do
@@ -614,9 +614,9 @@ task.spawn(function()
 		})
 
 		MusicBox:AddToggle("AngelHubMusicPlay", {
-			Text = "Müziği Başlat / Çal",
+			Text = "Play / Pause Music",
 			Default = false,
-			Tooltip = "Seçili Phonk şarkısını çal veya durdur",
+			Tooltip = "Play or pause the selected track",
 			Callback = function(val)
 				isPlaying = val
 				local snd = getSound()
@@ -630,7 +630,7 @@ task.spawn(function()
 		})
 
 		MusicBox:AddSlider("AngelHubMusicVolume", {
-			Text = "Ses Seviyesi",
+			Text = "Volume",
 			Default = 50,
 			Min = 0,
 			Max = 100,
@@ -644,7 +644,7 @@ task.spawn(function()
 		})
 
 		MusicBox:AddToggle("AngelHubMusicLoop", {
-			Text = "Şarkıyı Tekrarla (Döngü)",
+			Text = "Loop Track",
 			Default = true,
 			Callback = function(val)
 				isLooped = val
@@ -653,7 +653,7 @@ task.spawn(function()
 			end
 		})
 
-		ControlBox:AddButton("⏭️ Sonraki Şarkı", function()
+		ControlBox:AddButton("⏭️ Next Track", function()
 			currentTrackIndex = currentTrackIndex + (1)
 			if currentTrackIndex > #phonkTracks then
 				currentTrackIndex = 1
@@ -666,7 +666,7 @@ task.spawn(function()
 			end
 		end)
 
-		ControlBox:AddButton("⏮️ Önceki Şarkı", function()
+		ControlBox:AddButton("⏮️ Previous Track", function()
 			currentTrackIndex = currentTrackIndex - (1)
 			if currentTrackIndex < 1 then
 				currentTrackIndex = #phonkTracks
@@ -679,22 +679,22 @@ task.spawn(function()
 			end
 		end)
 
-		ControlBox:AddDivider("Özel Sound ID")
+		ControlBox:AddDivider("Custom Sound ID")
 
 		local customIdValue = ""
 		ControlBox:AddInput("AngelHubCustomSoundId", {
 			Default = "",
 			Numeric = true,
 			Finished = true,
-			Text = "Özel Şarkı ID Gir",
-			Tooltip = "İstediğin herhangi bir Roblox Sound ID gir",
-			Placeholder = "Örn: 14145626744",
+			Text = "Enter Custom Sound ID",
+			Tooltip = "Enter any Roblox Sound ID",
+			Placeholder = "e.g. 14145626744",
 			Callback = function(val)
 				customIdValue = tostring(val or "")
 			end
 		})
 
-		ControlBox:AddButton("▶️ Özel ID çal", function()
+		ControlBox:AddButton("▶️ Play Custom ID", function()
 			if customIdValue and #customIdValue > 0 then
 				playTrack(customIdValue, "Özel ID: " .. customIdValue)
 				local snd = getSound()
@@ -704,7 +704,7 @@ task.spawn(function()
 			end
 		end)
 
-		ControlBox:AddButton("⏹️ Müziği Durdur", function()
+		ControlBox:AddButton("⏹️ Stop Music", function()
 			isPlaying = false
 			local t = Library.Toggles and Library.Toggles.AngelHubMusicPlay
 			if t and t.SetValue then t:SetValue(false) end
