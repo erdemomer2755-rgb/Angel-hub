@@ -125,6 +125,9 @@ task.spawn(function()
 	local Players = game:GetService("Players")
 	local ReplicatedStorage = game:GetService("ReplicatedStorage")
 	local Workspace = game:GetService("Workspace")
+	local RunService = game:GetService("RunService")
+	local TweenService = game:GetService("TweenService")
+	local UserInputService = game:GetService("UserInputService")
 	local LocalPlayer = Players.LocalPlayer
 
 	-- Sol sekme cubugunu genislet ve ikonlarin yaninda isimleri ac
@@ -247,6 +250,7 @@ task.spawn(function()
 		-- Spiderman 2: tractor, pallet and four two-segment walking legs.
 		do
 			local LP = Players.LocalPlayer
+			local RunService = game:GetService("RunService")
   local box = (SpiderTab.AddLeftGroupbox and SpiderTab:AddLeftGroupbox("Spiderman 2", "bug")) or (SpiderTab.Left and SpiderTab.Left:AddGroupbox("Spiderman 2", "bug"))
   local notify = function(title, text) local ok, lib = pcall(function() return Library end) if ok and lib and lib.Notify then pcall(function() lib:Notify({ Title = title, Description = text, Time = 5 }) end) end end
   local state={enabled=false,generation=0,working=false,toys={},attachments={},touchConnections={},recoveryTimes={},collisions={},colors={},conn=nil,hum=nil,oldHip=nil,setHip=nil}
@@ -623,9 +627,9 @@ task.spawn(function()
    end)
    notify("Spiderman 2","Tractor seat and four jointed spider legs. Controls and replication depend on the game.")
   end
-  local KAOSSpiderLabel1 = box:AddLabel("Reference spider: tractor seat, green pallet and four outward two-piece legs. No reset.",true)
-  local KAOSSpiderLabel2 = box:AddLabel("Needs 10 toy slots. Fast return after contact requires server ownership.",true)
-  local KAOSSpiderToggle = box:AddToggle("KAOSSpiderman2",{Text="Enable Spiderman 2",Default=false,Callback=function(value)
+  KAOSSpiderLabel1 = box:AddLabel("Reference spider: tractor seat, green pallet and four outward two-piece legs. No reset.",true)
+  KAOSSpiderLabel2 = box:AddLabel("Needs 10 toy slots. Fast return after contact requires server ownership.",true)
+  KAOSSpiderToggle = box:AddToggle("KAOSSpiderman2",{Text="Enable Spiderman 2",Default=false,Callback=function(value)
    state.generation = state.generation + (1);local gen=state.generation;state.enabled=value;cleanup()
    if not value then return end
    if state.working then stopWith(gen,"Wait for the previous spawn attempt to finish.");return end
