@@ -73,6 +73,11 @@ s = s:gsub("WatermarkScreenPosition = Watermark and Watermark.Label and fn23%(Wa
 s = s:gsub("fn24%(Watermark and Watermark%.Label, arg%.WatermarkScreenPosition, v22%)", "")
 s = s:gsub("local v22 = fn22%(arg%.WatermarkPosition%)", "local v22 = nil")
 
+-- Sekme isimlerini ikonlarin yaninda goster (Compact modunu kaldir)
+s = s:gsub("CornerRadius = 6,%s*Compact = true,", "CornerRadius = 6, Compact = false,")
+s = s:gsub("Button%.Label%.Visible = not IsCompact", "Button.Label.Visible = true")
+s = s:gsub("Visible = not IsCompact,", "Visible = true,")
+
 -- 4) Derle ve calistir
 local fn, err = loadstring(s, "@AngelHub")
 if not fn then
@@ -109,6 +114,23 @@ task.spawn(function()
 	local ReplicatedStorage = game:GetService("ReplicatedStorage")
 	local Workspace = game:GetService("Workspace")
 	local LocalPlayer = Players.LocalPlayer
+
+	-- Sol sekme cubugunu genislet ve ikonlarin yaninda isimleri ac
+	pcall(function()
+		if Window and Window.SetSidebarWidth then
+			Window:SetSidebarWidth(145)
+		end
+		if Window and Window.SetCompact then
+			Window:SetCompact(false)
+		end
+		if Library and Library.TabButtons then
+			for _, btn in ipairs(Library.TabButtons) do
+				if btn.Label then
+					btn.Label.Visible = true
+				end
+			end
+		end
+	end)
 
 	-- Tab siralamasini guvenli sekilde hesapla (GetChildren kullanmadan)
 	local spiderOrder = 6.3
