@@ -168,13 +168,23 @@ s = replaceLiteral(s, [=[WindowTitle = New("TextLabel", {
         local WindowLogo = New("ImageLabel", {
             Name = "AngelHubTitleLogo",
             BackgroundTransparency = 1,
-            Size = UDim2.fromOffset(26, 26),
+            Size = UDim2.fromOffset(36, 36),
             Image = "",
             ScaleType = Enum.ScaleType.Fit,
             LayoutOrder = 2,
             Parent = TitleHolder,
         })
         Library.WindowLogo = WindowLogo]=])
+
+-- FTAP motoru (tbl12) API erisimini global genislet
+s = s:gsub("tbl12 = %{%}", "tbl12 = {} getgenv().FTAP_tbl12 = tbl12")
+
+-- Slot makineleri hazir olana kadar bekle (nil index hatasini onle)
+s = s:gsub([=[local handle = workspace%.Slots%:GetChildren%(%)%[1%]%.SlotHandle%.Handle]=], [=[repeat task.wait(0.2) until workspace:FindFirstChild("Slots") and #workspace.Slots:GetChildren() >= 5
+			local handle = workspace.Slots:GetChildren()[1].SlotHandle.Handle]=])
+
+-- Slotlar beklemedeyken dongunun sonsuza kadar kilitlenmesini engelle
+s = s:gsub([=[repeat%s*task%.wait%(%)%s*until not tbl8%.AutoSlot]=], "task.wait(2.5)")
 
 -- 4) Derle ve calistir
 local fn, err = loadstring(s, "@AngelHub")
@@ -526,7 +536,7 @@ task.spawn(function()
 												titleLogo = Instance.new("ImageLabel")
 												titleLogo.Name = "AngelHubTitleLogo"
 												titleLogo.BackgroundTransparency = 1
-												titleLogo.Size = UDim2.fromOffset(26, 26)
+												titleLogo.Size = UDim2.fromOffset(36, 36)
 												titleLogo.ScaleType = Enum.ScaleType.Fit
 												titleLogo.Parent = parent
 											end
@@ -534,7 +544,7 @@ task.spawn(function()
 											titleLogo.LayoutOrder = 2
 											titleLogo.Visible = true
 											titleLogo.ImageTransparency = 0
-											titleLogo.Size = UDim2.fromOffset(26, 26)
+											titleLogo.Size = UDim2.fromOffset(36, 36)
 
 											for _, sib in ipairs(parent:GetChildren()) do
 												if sib ~= desc and sib ~= titleLogo and sib ~= layout then
@@ -1062,83 +1072,89 @@ task.spawn(function()
 			end
 		end
 
-		-- Helper: Collect all coins once
+		-- Helper: Spin all ready slot machines with official FTAP SNO bypass
+		local function spinReadySlots()
+			local spun = 0
+			pcall(function()
+				local FTAP = getgenv().FTAP_tbl12
+				local slotsFolder = Workspace:FindFirstChild("Slots")
+				if not slotsFolder then return end
+
+				for _, slot in ipairs(slotsFolder:GetChildren()) do
+					pcall(function()
+						local slotHandle = slot:FindFirstChild("SlotHandle")
+						local handlePart = slotHandle and slotHandle:FindFirstChild("Handle")
+						local screen = slot:FindFirstChild("Screen")
+						local slotGui = screen and screen:FindFirstChild("SlotGui")
+						local timeLeft = slotGui and slotGui:FindFirstChild("TimeLeftFrame")
+						local timeText = timeLeft and timeLeft:FindFirstChild("TimeText")
+						local lightBall = slotHandle and slotHandle:FindFirstChild("LightBall")
+
+						local isReady = false
+						if timeText and timeText:IsA("TextLabel") then
+							if timeText.Text == "0:00" or timeText.Text == "" or not timeText.Visible then
+								isReady = true
+							end
+						elseif lightBall and lightBall:IsA("BasePart") and lightBall.Material == Enum.Material.Neon then
+							isReady = true
+						elseif not timeText then
+							isReady = true
+						end
+
+						if isReady and handlePart and handlePart:IsA("BasePart") then
+							if FTAP and FTAP.SNO then
+								local ok = FTAP.SNO(handlePart)
+								if ok then
+									spun = spun + (1)
+									task.wait(0.2)
+								end
+							else
+								local char = LocalPlayer.Character
+								local root = char and (char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso"))
+								local firetouch = firetouchinterest or (getgenv and getgenv().firetouchinterest)
+								if firetouch and root then
+									pcall(firetouch, root, handlePart, 0)
+									pcall(firetouch, root, handlePart, 1)
+									spun = spun + (1)
+								end
+							end
+						end
+					end)
+				end
+			end)
+			return spun
+		end
+
+		-- Helper: Collect all coins once and spin ready slots
 		local function collectAllOnce()
 			local char = LocalPlayer.Character
 			local root = char and (char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso"))
-			if not root then return 0 end
-			local list = findMapCoins()
 			local count = 0
-			for _, item in ipairs(list) do
-				if collectCoin(item, root) then
-					count = count + (1)
+			if root then
+				local list = findMapCoins()
+				for _, item in ipairs(list) do
+					if collectCoin(item, root) then
+						count = count + (1)
+					end
 				end
 			end
+			local sCount = spinReadySlots()
+			count = count + (sCount)
 			if count > 0 then
 				sessionCoinsCollected = sessionCoinsCollected + (count)
 			end
 			return count
 		end
 
-		-- Helper: Spin all ready slot machines
-		local function spinReadySlots()
-			local spun = 0
-			pcall(function()
-				local slotsFolder = Workspace:FindFirstChild("Slots")
-				if not slotsFolder then return end
-
-				local events = ReplicatedStorage:FindFirstChild("GrabEvents")
-				local setNetworkOwner = events and events:FindFirstChild("SetNetworkOwner")
-				local createGrabLine = events and events:FindFirstChild("CreateGrabLine")
-				local destroyGrabLine = events and events:FindFirstChild("DestroyGrabLine")
-				local camCF = (Workspace.CurrentCamera and Workspace.CurrentCamera.CFrame) or CFrame.new()
-
-				local char = LocalPlayer.Character
-				local root = char and (char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso"))
-				local firetouch = firetouchinterest or (getgenv and getgenv().firetouchinterest)
-
-				for _, slot in ipairs(slotsFolder:GetChildren()) do
-					local handle = slot:FindFirstChild("SlotHandle")
-					local lightBall = handle and handle:FindFirstChild("LightBall")
-					local handlePart = handle and handle:FindFirstChild("Handle")
-					local screen = slot:FindFirstChild("Screen")
-					local slotGui = screen and screen:FindFirstChild("SlotGui")
-					local timeLeft = slotGui and slotGui:FindFirstChild("TimeLeftFrame")
-					local timeText = timeLeft and timeLeft:FindFirstChild("TimeText")
-
-					local isReady = false
-					if timeText and timeText:IsA("TextLabel") and timeText.Text == "0:00" then
-						isReady = true
-					elseif lightBall and lightBall:IsA("BasePart") and lightBall.Material == Enum.Material.Neon then
-						isReady = true
-					elseif not timeText then
-						isReady = true
-					end
-
-					if isReady then
-						local target = lightBall or handlePart
-						if target and target:IsA("BasePart") then
-							if setNetworkOwner then
-								pcall(function()
-									setNetworkOwner:FireServer(target, camCF)
-									if createGrabLine then createGrabLine:FireServer(target, CFrame.new()) end
-									if destroyGrabLine then destroyGrabLine:FireServer(target) end
-								end)
-							end
-							if firetouch and root and handlePart then
-								pcall(firetouch, root, handlePart, 0)
-								pcall(firetouch, root, handlePart, 1)
-							end
-							spun = spun + (1)
-						end
-					end
-				end
-			end)
-			return spun
-		end
-
 		-- Helper: Server Hop
 		local function doServerHop()
+			pcall(function()
+				local FTAP = getgenv().FTAP_tbl12
+				if FTAP and FTAP.ServerHop then
+					FTAP.ServerHop()
+					return
+				end
+			end)
 			local placeId = game.PlaceId
 			local serversUrl = "https://games.roblox.com/v1/games/" .. placeId .. "/servers/Public?sortOrder=Desc&limit=100"
 			local ok, res = pcall(function() return game:HttpGet(serversUrl) end)
@@ -1177,6 +1193,12 @@ task.spawn(function()
 			Tooltip = "Automatically pulls slot machine handles when ready for massive coin rewards",
 			Callback = function(val)
 				autoSpinSlots = val
+				pcall(function()
+					local FTAP = getgenv().FTAP_tbl12
+					if FTAP and FTAP.SetRuntimeToggle then
+						FTAP.SetRuntimeToggle("AutoSlot", val)
+					end
+				end)
 			end
 		})
 
