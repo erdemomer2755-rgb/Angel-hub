@@ -225,23 +225,33 @@ task.spawn(function()
 	end
 	applyMenuBackground()
 
-	--// ANGEL HUB - MASKOT / AVATAR FIGURU (figure.png) \\--
-	local figureURL = "https://raw.githubusercontent.com/erdemomer2755-rgb/Angel-hub/main/figure.png"
-	local figurePath = "Obsidian/custom_assets/figure.png"
-	local figureFallbackPath = "AngelHub_figure.png"
+	--// ANGEL HUB - MASKOT / AVATAR FIGURU (figure_male.png) \\--
+	local figureURL = "https://raw.githubusercontent.com/erdemomer2755-rgb/Angel-hub/main/figure_male.png?v=2"
+	local figurePath = "Obsidian/custom_assets/figure_male.png"
+	local figureFallbackPath = "AngelHub_figure_male.png"
 	local figureAssetId = nil
 
 	local function loadFigureAsset()
 		pcall(function()
 			local write = getgenv().writefile or writefile
 			local isf = getgenv().isfile or isfile
+			local delf = getgenv().delfile or delfile
 			local getasset = getgenv().getcustomasset or getgenv().getsynasset or (syn and syn.get_custom_asset)
 
-			if write and (not isf or not isf(figurePath)) then
-				local data = game:HttpGet(figureURL)
-				if data and #data > 1000 then
-					pcall(function() write(figurePath, data) end)
-					pcall(function() write(figureFallbackPath, data) end)
+			-- Eski kiz onbellegini temizle
+			if isf and delf then
+				pcall(delf, "Obsidian/custom_assets/figure.png")
+				pcall(delf, "AngelHub_figure.png")
+			end
+
+			-- Yeni erkek figurunu indir ve onbellegi yenile
+			if write then
+				if not isf or not isf(figurePath) then
+					local data = game:HttpGet(figureURL)
+					if data and #data > 1000 then
+						pcall(function() write(figurePath, data) end)
+						pcall(function() write(figureFallbackPath, data) end)
+					end
 				end
 			end
 
