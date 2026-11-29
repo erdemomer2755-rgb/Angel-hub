@@ -142,6 +142,40 @@ s = s:gsub("Visible = not IsCompact,", "Visible = true,")
 s = s:gsub("ImageTransparency = 0%.75,", "ImageTransparency = 0.86, ScaleType = Enum.ScaleType.Crop,")
 s = s:gsub("ScaleType = Enum%.ScaleType%.Stretch,", "ScaleType = Enum.ScaleType.Crop,")
 
+-- Menunun sol ust basliginda Angel Hub yazisinin sagina resmi logoyu yerlestir
+local function replaceLiteral(str, old, new)
+	local i, j = str:find(old, 1, true)
+	if i and j then
+		return str:sub(1, i - 1) .. new .. str:sub(j + 1)
+	end
+	return str
+end
+
+s = replaceLiteral(s, [=[WindowTitle = New("TextLabel", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(0, X, 1, 0),
+            Text = WindowInfo.Title,
+            TextSize = 20,
+            Parent = TitleHolder,
+        })]=], [=[WindowTitle = New("TextLabel", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(0, X, 1, 0),
+            Text = WindowInfo.Title,
+            TextSize = 20,
+            LayoutOrder = 1,
+            Parent = TitleHolder,
+        })
+        local WindowLogo = New("ImageLabel", {
+            Name = "AngelHubTitleLogo",
+            BackgroundTransparency = 1,
+            Size = UDim2.fromOffset(26, 26),
+            Image = "",
+            ScaleType = Enum.ScaleType.Fit,
+            LayoutOrder = 2,
+            Parent = TitleHolder,
+        })
+        Library.WindowLogo = WindowLogo]=])
+
 -- 4) Derle ve calistir
 local fn, err = loadstring(s, "@AngelHub")
 if not fn then
@@ -464,23 +498,59 @@ task.spawn(function()
 			end
 		end)
 
-		-- 2) Menunun ust sol Window Icon yerine resmi Angel Hub logosunu yerlestir
+		-- 2) Menunun sol ust baslik alaninda Angel Hub yazisinin sagina resmi logoyu yerlestir
 		pcall(function()
 			task.spawn(function()
-				for _ = 1, 10 do
-					local iconAsset = logoId or figId
-					if iconAsset and Library and Library.ScreenGui then
-						local main = Library.ScreenGui:FindFirstChild("Main")
-						if main then
-							for _, d in ipairs(main:GetDescendants()) do
-								if d:IsA("ImageLabel") and d.Parent and d.Parent.Name == "TitleHolder" then
-									d.Image = iconAsset
-									d.Visible = true
-									d.ImageTransparency = 0
-									d.ScaleType = Enum.ScaleType.Fit
+				for _ = 1, 25 do
+					local logoAsset = logoId or loadLogoAsset()
+					if logoAsset and Library then
+						if Library.WindowLogo then
+							Library.WindowLogo.Image = logoAsset
+							Library.WindowLogo.Visible = true
+							Library.WindowLogo.ImageTransparency = 0
+						end
+
+						local function updateTitleInGui(gui)
+							if not gui then return end
+							for _, desc in ipairs(gui:GetDescendants()) do
+								if desc:IsA("TextLabel") and desc.Text and desc.Text:find("Angel Hub") and desc.TextSize == 20 then
+									local parent = desc.Parent
+									if parent and parent:IsA("Frame") then
+										local layout = parent:FindFirstChildOfClass("UIListLayout")
+										if layout and layout.FillDirection == Enum.FillDirection.Horizontal then
+											layout.SortOrder = Enum.SortOrder.LayoutOrder
+											desc.LayoutOrder = 1
+
+											local titleLogo = parent:FindFirstChild("AngelHubTitleLogo") or parent:FindFirstChild("WindowLogo")
+											if not titleLogo then
+												titleLogo = Instance.new("ImageLabel")
+												titleLogo.Name = "AngelHubTitleLogo"
+												titleLogo.BackgroundTransparency = 1
+												titleLogo.Size = UDim2.fromOffset(26, 26)
+												titleLogo.ScaleType = Enum.ScaleType.Fit
+												titleLogo.Parent = parent
+											end
+											titleLogo.Image = logoAsset
+											titleLogo.LayoutOrder = 2
+											titleLogo.Visible = true
+											titleLogo.ImageTransparency = 0
+											titleLogo.Size = UDim2.fromOffset(26, 26)
+
+											for _, sib in ipairs(parent:GetChildren()) do
+												if sib ~= desc and sib ~= titleLogo and sib ~= layout then
+													if sib:IsA("ImageLabel") or sib:IsA("TextLabel") then
+														sib.Visible = false
+													end
+												end
+											end
+										end
+									end
 								end
 							end
 						end
+
+						pcall(function() updateTitleInGui(Library.ScreenGui) end)
+						pcall(function() updateTitleInGui(game:GetService("CoreGui"):FindFirstChild("AngelHubUI")) end)
 					end
 					task.wait(0.5)
 				end
