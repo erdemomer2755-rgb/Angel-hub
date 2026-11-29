@@ -85,7 +85,16 @@ s = s:gsub([[local Whitelist = tbl15%.Lists%:AddLeftGroupbox]], [[pcall(function
 s = s:gsub("97643101798871", "138159357")
 s = s:gsub('Default = "Default",%s*Multi = false,', 'Default = "Mario Coin", Multi = false,')
 s = s:gsub([=[Values = %{ "Default", "Pop", "Steam", "Bubble Pop", "Loaded" %}]=],
-           [=[Values = { "Default", "Bubble Pop", "Pop", "iPhone", "Discord", "Steam", "Mario Coin", "Minecraft Ding", "Chime / Çan", "Bell", "Skeet / Bell", "Loaded", "Mute (Sessiz)" }]=])
+           [=[Values = { "Mario Coin", "Bubble Pop", "Pop", "iPhone", "Discord", "Steam", "Minecraft Ding", "Chime / Çan", "Bell", "Skeet / Bell", "Loaded", "Mute (Sessiz)" }]=])
+s = s:gsub("lib3%:LoadAutoloadConfig%(%)", [[lib3:LoadAutoloadConfig()
+	pcall(function()
+		if options and options.NotifDropdown then
+			options.NotifDropdown:SetValue("Mario Coin")
+		end
+		if options and options.CustomNotificationSound then
+			options.CustomNotificationSound:SetValue("138159357")
+		end
+	end)]])
 s = s:gsub([=[Pop = 124815381429574,%s*%["Bubble Pop"%] = 106994752352532,%s*Steam = 18317665126,%s*Loaded = 71450094482101,]=],
            [=[["Mario Coin"] = 138159357,
 			["Bubble Pop"] = 106994752352532,
@@ -364,6 +373,20 @@ task.spawn(function()
 					mBox:AddLabel({ Text = "<b>Angel Hub Official Mascot</b>", DoesWrap = true })
 					mBox:AddLabel({ Text = "Version: <b>v1.2</b>", DoesWrap = true })
 					mBox:AddLabel({ Text = "<b>👑 Creator:</b> <font color=\"#4dabf7\">erdemomer2755</font>", DoesWrap = true })
+				end
+			end
+		end)
+
+		-- Bildirim sesini kesin olarak Mario Coin (138159357) yap
+		pcall(function()
+			task.wait(0.5)
+			local opts = getgenv().Options or (Library and Library.Options)
+			if opts then
+				if opts.NotifDropdown then
+					opts.NotifDropdown:SetValue("Mario Coin")
+				end
+				if opts.CustomNotificationSound then
+					opts.CustomNotificationSound:SetValue("138159357")
 				end
 			end
 		end)
