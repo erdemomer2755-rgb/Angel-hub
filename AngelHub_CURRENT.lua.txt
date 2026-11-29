@@ -121,7 +121,7 @@ task.spawn(function()
  -- Spiderman 2: tractor, pallet and four two-segment walking legs.
  do
   local LP = Players.LocalPlayer
-  local box = SpiderTab.Left:AddGroupbox("Spiderman 2", "bug")
+  local box = (SpiderTab.AddLeftGroupbox and SpiderTab:AddLeftGroupbox("Spiderman 2", "bug")) or (SpiderTab.Left and SpiderTab.Left:AddGroupbox("Spiderman 2", "bug"))
   local notify = function(title, text) local ok, lib = pcall(function() return Library end) if ok and lib and lib.Notify then pcall(function() lib:Notify({ Title = title, Description = text, Time = 5 }) end) end end
   local state={enabled=false,generation=0,working=false,toys={},attachments={},touchConnections={},recoveryTimes={},collisions={},colors={},conn=nil,hum=nil,oldHip=nil,setHip=nil}
   local function active(gen)return state.enabled and gen==state.generation and not Library.Unloaded end
@@ -1111,7 +1111,7 @@ task.spawn(function()
 		local LanguageTab = Window:AddTab("<b>Language</b>", "globe", "Multi-Language System / Dil Seçenekleri", langOrder)
 		scanTabButtons()
 
-		local LangBox = LanguageTab.Left:AddGroupbox("Language / Dil", "globe")
+		local LangBox = (LanguageTab.AddLeftGroupbox and LanguageTab:AddLeftGroupbox("Language / Dil", "globe")) or (LanguageTab.Left and LanguageTab.Left:AddGroupbox("Language / Dil", "globe"))
 		local currentInfoLabel = LangBox:AddLabel("Active: " .. defaultLang, true)
 
 		local originalGuiTexts = {}
@@ -1191,7 +1191,7 @@ task.spawn(function()
 			end
 		})
 
-		local QuickBox = LanguageTab.Right:AddGroupbox("Quick Select / Hızlı Seçim", "sparkles")
+		local QuickBox = (LanguageTab.AddRightGroupbox and LanguageTab:AddRightGroupbox("Quick Select / Hızlı Seçim", "sparkles")) or (LanguageTab.Right and LanguageTab.Right:AddGroupbox("Quick Select / Hızlı Seçim", "sparkles"))
 		QuickBox:AddLabel("One-click language switch / Hızlı dil seçimi:", true)
 
 		local quickLangs = {
@@ -1219,8 +1219,8 @@ task.spawn(function()
 
 		pcall(function()
 			local settingsTab = Library.Tabs and (Library.Tabs["<b>Settings</b>"] or Library.Tabs["Settings"])
-			if settingsTab and settingsTab.Left then
-				local sBox = settingsTab.Left:AddGroupbox("Language / Dil", "globe")
+			if settingsTab then
+				local sBox = (settingsTab.AddLeftGroupbox and settingsTab:AddLeftGroupbox("Language / Dil", "globe")) or (settingsTab.Left and settingsTab.Left:AddGroupbox("Language / Dil", "globe"))
 				sBox:AddDropdown("AngelHubSettingsLang", {
 					Values = languages,
 					Default = defaultIndex,
