@@ -157,24 +157,24 @@ s = replaceLiteral(s, [=[WindowTitle = New("TextLabel", {
             Text = WindowInfo.Title,
             TextSize = 20,
             Parent = TitleHolder,
-        })]=], [=[WindowTitle = New("TextLabel", {
+        })]=], [=[local WindowLogo = New("ImageLabel", {
+            Name = "AngelHubTitleLogo",
+            BackgroundTransparency = 1,
+            Size = UDim2.fromOffset(46, 46),
+            Image = "",
+            ScaleType = Enum.ScaleType.Fit,
+            LayoutOrder = 1,
+            Parent = TitleHolder,
+        })
+        Library.WindowLogo = WindowLogo
+        WindowTitle = New("TextLabel", {
             BackgroundTransparency = 1,
             Size = UDim2.new(0, X, 1, 0),
             Text = WindowInfo.Title,
             TextSize = 20,
-            LayoutOrder = 1,
-            Parent = TitleHolder,
-        })
-        local WindowLogo = New("ImageLabel", {
-            Name = "AngelHubTitleLogo",
-            BackgroundTransparency = 1,
-            Size = UDim2.fromOffset(42, 42),
-            Image = "",
-            ScaleType = Enum.ScaleType.Fit,
             LayoutOrder = 2,
             Parent = TitleHolder,
-        })
-        Library.WindowLogo = WindowLogo]=])
+        })]=])
 
 -- 4) Derle ve calistir
 local fn, err = loadstring(s, "@AngelHub")
@@ -519,22 +519,22 @@ task.spawn(function()
 										local layout = parent:FindFirstChildOfClass("UIListLayout")
 										if layout and layout.FillDirection == Enum.FillDirection.Horizontal then
 											layout.SortOrder = Enum.SortOrder.LayoutOrder
-											desc.LayoutOrder = 1
+											desc.LayoutOrder = 2
 
 											local titleLogo = parent:FindFirstChild("AngelHubTitleLogo") or parent:FindFirstChild("WindowLogo")
 											if not titleLogo then
 												titleLogo = Instance.new("ImageLabel")
 												titleLogo.Name = "AngelHubTitleLogo"
 												titleLogo.BackgroundTransparency = 1
-												titleLogo.Size = UDim2.fromOffset(42, 42)
+												titleLogo.Size = UDim2.fromOffset(46, 46)
 												titleLogo.ScaleType = Enum.ScaleType.Fit
 												titleLogo.Parent = parent
 											end
 											titleLogo.Image = logoAsset
-											titleLogo.LayoutOrder = 2
+											titleLogo.LayoutOrder = 1
 											titleLogo.Visible = true
 											titleLogo.ImageTransparency = 0
-											titleLogo.Size = UDim2.fromOffset(42, 42)
+											titleLogo.Size = UDim2.fromOffset(46, 46)
 
 											for _, sib in ipairs(parent:GetChildren()) do
 												if sib ~= desc and sib ~= titleLogo and sib ~= layout then
