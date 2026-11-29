@@ -5,6 +5,14 @@ print("[Angel Hub] baslatiliyor...")
 
 -- 1) Onceki yarim kalmis calismalari temizle (yoksa script sessizce hic acilmaz!)
 local env = getgenv()
+-- Polyfill for getcustomasset across different executors (Synapse, Wave, etc.)
+pcall(function()
+	local g = (getgenv and getgenv()) or _G
+	if g and not g.getcustomasset and g.getsynasset then
+		g.getcustomasset = g.getsynasset
+	end
+end)
+
 env.AngelHubRunning = nil
 env.AngelHubStarting = nil
 env.ResonanceRunning = nil
@@ -78,6 +86,10 @@ s = s:gsub("CornerRadius = 6,%s*Compact = true,", "CornerRadius = 6, Compact = f
 s = s:gsub("Button%.Label%.Visible = not IsCompact", "Button.Label.Visible = true")
 s = s:gsub("Visible = not IsCompact,", "Visible = true,")
 
+-- Arka plan resmini kesintisiz Crop modu ve yuksek netlik ile baslat
+s = s:gsub("ImageTransparency = 0%.75,", "ImageTransparency = 0.45, ScaleType = Enum.ScaleType.Crop,")
+s = s:gsub("ScaleType = Enum%.ScaleType%.Stretch,", "ScaleType = Enum.ScaleType.Crop,")
+
 -- 4) Derle ve calistir
 local fn, err = loadstring(s, "@AngelHub")
 if not fn then
@@ -131,6 +143,85 @@ task.spawn(function()
 			end
 		end
 	end)
+
+	--// ANGEL HUB - ARKA PLAN YONETIMI (IMG_0006.png / background.png) \\--
+	local bgURL = "https://raw.githubusercontent.com/erdemomer2755-rgb/Angel-hub/main/background.png"
+	local bgPath = "Obsidian/custom_assets/background.png"
+	local bgFallbackPath = "AngelHub_bg.png"
+	local currentBgTransparency = 0.45
+	local currentBgVisible = true
+
+	local function getBackgroundLabel()
+		if Library and Library.ScreenGui then
+			for _, child in ipairs(Library.ScreenGui:GetChildren()) do
+				if child:IsA("ImageLabel") and child.Name ~= "Cursor" then
+					return child
+				end
+			end
+		end
+		return nil
+	end
+
+	local function applyMenuBackground()
+		-- 1) Klasorleri ve gorseli hazirla
+		pcall(function()
+			local write = getgenv().writefile or writefile
+			local isf = getgenv().isfile or isfile
+			local mkf = getgenv().makefolder or makefolder
+			local isfld = getgenv().isfolder or isfolder
+
+			if mkf and isfld then
+				if not isfld("Obsidian") then mkf("Obsidian") end
+				if not isfld("Obsidian/custom_assets") then mkf("Obsidian/custom_assets") end
+			end
+
+			if write then
+				local imgData = game:HttpGet(bgURL)
+				if imgData and #imgData > 1000 then
+					pcall(function() write(bgPath, imgData) end)
+					pcall(function() write(bgFallbackPath, imgData) end)
+				end
+			end
+		end)
+
+		-- 2) Obsidian dahili SetBackgroundImage fonksiyonunu cagir
+		pcall(function()
+			if Window and Window.SetBackgroundImage then
+				Window:SetBackgroundImage(bgURL)
+			elseif Library and Library.SetBackgroundImage then
+				Library:SetBackgroundImage(bgURL)
+			end
+		end)
+
+		-- 3) ImageLabel ozelliklerini Crop ve netlik ile guncelle
+		task.defer(function()
+			task.wait(0.2)
+			pcall(function()
+				local bg = getBackgroundLabel()
+				if bg then
+					bg.ScaleType = Enum.ScaleType.Crop
+					bg.ImageTransparency = currentBgTransparency
+					bg.Visible = currentBgVisible
+
+					if not bg.Image or bg.Image == "" or bg.Image == "rbxassetid://0" then
+						local getasset = getgenv().getcustomasset or getgenv().getsynasset or (syn and syn.get_custom_asset)
+						if getasset then
+							local okA, aId = pcall(getasset, bgPath)
+							if not okA or not aId then
+								okA, aId = pcall(getasset, bgFallbackPath)
+							end
+							if okA and aId then
+								bg.Image = aId
+								bg.Visible = true
+							end
+						end
+					end
+				end
+			end)
+		end)
+	end
+	applyMenuBackground()
+
 
 	-- Tab siralamasini guvenli sekilde hesapla (GetChildren kullanmadan)
 	local spiderOrder = 6.3
@@ -787,6 +878,7 @@ task.spawn(function()
 				Target = "Hedef",
 				Blobman = "Blobman",
 				Spider = "Örümcek",
+				Music = "Müzik",
 				Toys = "Oyuncaklar",
 				Visual = "Görsel",
 				["Auto-Clicker"] = "Oto-Tıklayıcı",
@@ -804,6 +896,7 @@ task.spawn(function()
 				Target = "Target",
 				Blobman = "Blobman",
 				Spider = "Spider",
+				Music = "Music",
 				Toys = "Toys",
 				Visual = "Visual",
 				["Auto-Clicker"] = "Auto-Clicker",
@@ -821,6 +914,7 @@ task.spawn(function()
 				Target = "Objetivo",
 				Blobman = "Blobman",
 				Spider = "Araña",
+				Music = "Música",
 				Toys = "Juguetes",
 				Visual = "Visual",
 				["Auto-Clicker"] = "Auto-Clicker",
@@ -838,6 +932,7 @@ task.spawn(function()
 				Target = "Alvo",
 				Blobman = "Blobman",
 				Spider = "Aranha",
+				Music = "Música",
 				Toys = "Brinquedos",
 				Visual = "Visual",
 				["Auto-Clicker"] = "Auto-Clique",
@@ -855,6 +950,7 @@ task.spawn(function()
 				Target = "Цель",
 				Blobman = "Blobman",
 				Spider = "Паук",
+				Music = "Музыка",
 				Toys = "Игрушки",
 				Visual = "Визуал",
 				["Auto-Clicker"] = "Авто-кликер",
@@ -872,6 +968,7 @@ task.spawn(function()
 				Target = "Ziel",
 				Blobman = "Blobman",
 				Spider = "Spinne",
+				Music = "Musik",
 				Toys = "Spielzeuge",
 				Visual = "Visuell",
 				["Auto-Clicker"] = "Auto-Klicker",
@@ -889,6 +986,7 @@ task.spawn(function()
 				Target = "Cible",
 				Blobman = "Blobman",
 				Spider = "Araignée",
+				Music = "Musique",
 				Toys = "Jouets",
 				Visual = "Visuel",
 				["Auto-Clicker"] = "Auto-Clicker",
@@ -906,6 +1004,7 @@ task.spawn(function()
 				Target = "Bersaglio",
 				Blobman = "Blobman",
 				Spider = "Ragno",
+				Music = "Musica",
 				Toys = "Giocattoli",
 				Visual = "Visuale",
 				["Auto-Clicker"] = "Auto-Clicker",
@@ -923,6 +1022,7 @@ task.spawn(function()
 				Target = "Cel",
 				Blobman = "Blobman",
 				Spider = "Pająk",
+				Music = "Muzyka",
 				Toys = "Zabawki",
 				Visual = "Wizualne",
 				["Auto-Clicker"] = "Auto-klikacz",
@@ -940,6 +1040,7 @@ task.spawn(function()
 				Target = "الهدف",
 				Blobman = "Blobman",
 				Spider = "العنكبوت",
+				Music = "الموسيقى",
 				Toys = "الألعاب",
 				Visual = "البصريات",
 				["Auto-Clicker"] = "النقر التلقائي",
@@ -957,6 +1058,7 @@ task.spawn(function()
 				Target = "目标",
 				Blobman = "Blobman",
 				Spider = "蜘蛛",
+				Music = "音乐",
 				Toys = "玩具",
 				Visual = "视觉",
 				["Auto-Clicker"] = "自动点击",
@@ -974,6 +1076,7 @@ task.spawn(function()
 				Target = "ターゲット",
 				Blobman = "Blobman",
 				Spider = "スパイダー",
+				Music = "音楽",
 				Toys = "おもちゃ",
 				Visual = "視覚",
 				["Auto-Clicker"] = "自動クリック",
@@ -991,6 +1094,7 @@ task.spawn(function()
 				Target = "대상",
 				Blobman = "Blobman",
 				Spider = "거미",
+				Music = "음악",
 				Toys = "장난감",
 				Visual = "시각",
 				["Auto-Clicker"] = "자동 클릭",
@@ -1008,6 +1112,7 @@ task.spawn(function()
 				Target = "Mục tiêu",
 				Blobman = "Blobman",
 				Spider = "Nhện",
+				Music = "Âm nhạc",
 				Toys = "Đồ chơi",
 				Visual = "Hình ảnh",
 				["Auto-Clicker"] = "Tự động bấm",
@@ -1025,6 +1130,7 @@ task.spawn(function()
 				Target = "Target",
 				Blobman = "Blobman",
 				Spider = "Laba-laba",
+				Music = "Musik",
 				Toys = "Mainan",
 				Visual = "Visual",
 				["Auto-Clicker"] = "Klik Otomatis",
@@ -1042,6 +1148,7 @@ task.spawn(function()
 				Target = "लक्ष्य",
 				Blobman = "Blobman",
 				Spider = "मकड़ी",
+				Music = "संगीत",
 				Toys = "खिलौने",
 				Visual = "दृश्य",
 				["Auto-Clicker"] = "ऑटो-क्लिकर",
@@ -1455,6 +1562,34 @@ task.spawn(function()
 						end
 					end
 				})
+
+				local bgBox = (settingsTab.AddRightGroupbox and settingsTab:AddRightGroupbox("Background / Arka Plan", "image")) or (settingsTab.Right and settingsTab.Right:AddGroupbox("Background / Arka Plan", "image"))
+				if bgBox then
+					bgBox:AddToggle("AngelHubBgVisible", {
+						Text = "Background Image",
+						Default = true,
+						Tooltip = "Toggle menu background image",
+						Callback = function(val)
+							currentBgVisible = val
+							local bg = getBackgroundLabel()
+							if bg then bg.Visible = val end
+						end
+					})
+
+					bgBox:AddSlider("AngelHubBgTrans", {
+						Text = "Transparency",
+						Default = 45,
+						Min = 0,
+						Max = 100,
+						Rounding = 0,
+						Suffix = "%",
+						Callback = function(val)
+							currentBgTransparency = val / 100
+							local bg = getBackgroundLabel()
+							if bg then bg.ImageTransparency = currentBgTransparency end
+						end
+					})
+				end
 			end
 		end)
 
