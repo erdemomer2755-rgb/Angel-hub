@@ -56,6 +56,18 @@ s = s:gsub("resonanse", "angelhub")
 s = s:gsub("v2%.9", "v1.2")
 s = s:gsub("V2%.9", "V1.2")
 
+-- Crack ve Cracked ifadelerini tamamen kaldir
+s = s:gsub("Welcome to <b><font color=\\\"#fffb00\\\">Resonance crack</font></b>", "Welcome to <b><font color=\\\"#4dabf7\\\">Angel Hub v1.2</font></b>")
+s = s:gsub("cracked by: InLoad and <font color=\\\"#baa4ff\\\">wraith%%.dev</font>", "Official Angel Hub Release")
+s = s:gsub("dont stop using cracks! ts crack is so cool", "Enjoy playing FTAP!")
+s = s:gsub("cracked by Script hub FTAP https://t%%.me/Scriptftap", "Angel Hub v1.2")
+s = s:gsub("https://t%%.me/Scriptftap", "Angel Hub")
+s = s:gsub("Resonance crack", "Angel Hub")
+s = s:gsub("Angel Hub crack", "Angel Hub")
+s = s:gsub("angelhub crack", "angelhub")
+s = s:gsub("Angel Hub cracked", "Angel Hub")
+s = s:gsub("angelhub cracked", "angelhub")
+
 s = s:gsub('"rbxassetid://79685990879972"', '"rbxassetid://0"')
 s = s:gsub("Icon = 79685990879972,", "Icon = nil,")
 s = s:gsub(", 79685990879972", "")
