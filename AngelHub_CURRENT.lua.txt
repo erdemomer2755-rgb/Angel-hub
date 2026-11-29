@@ -57,7 +57,8 @@ s = s:gsub("v2%.9", "v1.2")
 s = s:gsub("V2%.9", "V1.2")
 
 -- Crack ve Cracked ifadelerini tamamen kaldir
-s = s:gsub([[Greetings:AddLabel%({ Text = [^\n]-Welcome to.-}%)]], [[Greetings:AddLabel({ Text = "Welcome to <b><font color=\"#4dabf7\">Angel Hub v1.2</font></b>", DoesWrap = true })]])
+s = s:gsub([[Greetings:AddLabel%({ Text = [^\n]-Welcome to.-}%)]], [[Greetings:AddLabel({ Text = "Welcome to <b><font color=\"#4dabf7\">Angel Hub v1.2</font></b>", DoesWrap = true })
+		Greetings:AddLabel({ Text = "<b>👑 Creator:</b> <font color=\"#4dabf7\">erdemomer2755</font>", DoesWrap = true })]])
 s = s:gsub([[Greetings:AddLabel%({ Text = [^\n]-InLoad.-}%)]], "")
 s = s:gsub([[Greetings:AddLabel%({ Text = [^\n]-cracked by.-}%)]], "")
 s = s:gsub([[Greetings:AddLabel%({ Text = [^\n]-dont stop.-}%)]], "")
@@ -68,6 +69,17 @@ s = s:gsub("angelhub crack", "angelhub")
 s = s:gsub("Angel Hub cracked", "Angel Hub")
 s = s:gsub("angelhub cracked", "angelhub")
 s = s:gsub("https://t%%.me/Scriptftap", "Angel Hub")
+
+-- Footer ve Creator bilgisi
+s = s:gsub([=[Footer = %("<b>Project Resonance %%%* | FTAP</b>"%)%:format%("v2%.9"%),]=], [=[Footer = "<b>Angel Hub v1.2 | Creator: erdemomer2755 | FTAP</b>",]=])
+
+-- Misc sekmesini tamamen kaldir (Lists eklenmeden once Misc yok edilir)
+s = s:gsub([[local Whitelist = tbl15%.Lists%:AddLeftGroupbox]], [[pcall(function()
+		if tbl15 and tbl15.Misc and tbl15.Misc.Destroy then
+			tbl15.Misc:Destroy()
+		end
+	end)
+	local Whitelist = tbl15.Lists:AddLeftGroupbox]])
 s = s:gsub('"rbxassetid://79685990879972"', '"rbxassetid://0"')
 s = s:gsub("Icon = 79685990879972,", "Icon = nil,")
 s = s:gsub(", 79685990879972", "")
@@ -86,7 +98,7 @@ s = s:gsub("label%.Position = UDim2%.fromOffset%(viewportSize%.X %* 0%.5, viewpo
            "label.Position = UDim2.new(0.5, 0, 0, 14) label.Size = UDim2.fromOffset(360, 34)")
 s = s:gsub("screenGui%.IgnoreGuiInset = true", "screenGui.IgnoreGuiInset = false")
 s = s:gsub("(Watermark%s*=%s*lib:AddDraggableLabel%(\"Angel Hub\"%))",
-           "%1\nif Watermark and Watermark.Label then local L = Watermark.Label L.BackgroundColor3 = Color3.fromRGB(0, 0, 0) L.BackgroundTransparency = 0 L.TextSize = 17 L.AnchorPoint = Vector2.new(0.5, 0) L.Position = UDim2.new(0.5, 0, 0, 2) L.AutomaticSize = Enum.AutomaticSize.X L.Size = UDim2.fromOffset(0, 26) local pad = L:FindFirstChildOfClass(\"UIPadding\") if pad then pad.PaddingLeft = UDim.new(0, 14) pad.PaddingRight = UDim.new(0, 14) pad.PaddingTop = UDim.new(0, 4) pad.PaddingBottom = UDim.new(0, 4) end end")
+           "%1\nif Watermark and Watermark.Label then local L = Watermark.Label L.Text = \"Angel Hub v1.2 | Creator: erdemomer2755\" L.BackgroundColor3 = Color3.fromRGB(0, 0, 0) L.BackgroundTransparency = 0 L.TextSize = 17 L.AnchorPoint = Vector2.new(0.5, 0) L.Position = UDim2.new(0.5, 0, 0, 2) L.AutomaticSize = Enum.AutomaticSize.X L.Size = UDim2.fromOffset(0, 26) local pad = L:FindFirstChildOfClass(\"UIPadding\") if pad then pad.PaddingLeft = UDim.new(0, 14) pad.PaddingRight = UDim.new(0, 14) pad.PaddingTop = UDim.new(0, 4) pad.PaddingBottom = UDim.new(0, 4) end end")
 
 s = s:gsub("WatermarkPosition = Watermark and Watermark.Label and fn21%(Watermark%.Label%.Position%)", "WatermarkPosition = nil")
 s = s:gsub("WatermarkScreenPosition = Watermark and Watermark.Label and fn23%(Watermark%.Label%)", "WatermarkScreenPosition = nil")
@@ -332,6 +344,31 @@ task.spawn(function()
 					})
 					mBox:AddLabel({ Text = "<b>Angel Hub Official Mascot</b>", DoesWrap = true })
 					mBox:AddLabel({ Text = "Version: <b>v1.2</b>", DoesWrap = true })
+					mBox:AddLabel({ Text = "<b>👑 Creator:</b> <font color=\"#4dabf7\">erdemomer2755</font>", DoesWrap = true })
+				end
+			end
+		end)
+
+		-- Misc sekmesini arayuzden tamamen temizle
+		pcall(function()
+			if Library and Library.Tabs then
+				for name, tab in pairs(Library.Tabs) do
+					local n = tostring(name):lower()
+					if n:find("misc") or n:find("çeşitli") or n:find("other things") then
+						if tab and tab.Destroy then tab:Destroy() end
+					end
+				end
+			end
+			if Library and Library.ScreenGui then
+				for _, b in ipairs(Library.ScreenGui:GetDescendants()) do
+					if b:IsA("TextButton") and (b.Name == "TabButton" or (b.Parent and b.Parent.Name == "Tabs")) then
+						local lbl = b:FindFirstChildOfClass("TextLabel")
+						local t = (((lbl and lbl.Text) or b.Text) or ""):lower()
+						if t:find("misc") or t:find("çeşitli") or t:find("other things") then
+							b.Visible = false
+							b:Destroy()
+						end
+					end
 				end
 			end
 		end)
