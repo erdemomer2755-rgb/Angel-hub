@@ -81,17 +81,18 @@ s = s:gsub([[local Whitelist = tbl15%.Lists%:AddLeftGroupbox]], [[pcall(function
 	end)
 	local Whitelist = tbl15.Lists:AddLeftGroupbox]])
 
--- Bildirim sesini zenginlestir (Bubble Pop, iPhone, Discord, Steam, Mario Coin, Minecraft, Chime, Bell, Skeet, vb.)
-s = s:gsub("97643101798871", "106994752352532")
+-- Bildirim sesini otomatik Mario Coin (138159357) yap ve zengin presetler ekle
+s = s:gsub("97643101798871", "138159357")
+s = s:gsub('Default = "Default",%s*Multi = false,', 'Default = "Mario Coin", Multi = false,')
 s = s:gsub([=[Values = %{ "Default", "Pop", "Steam", "Bubble Pop", "Loaded" %}]=],
            [=[Values = { "Default", "Bubble Pop", "Pop", "iPhone", "Discord", "Steam", "Mario Coin", "Minecraft Ding", "Chime / Çan", "Bell", "Skeet / Bell", "Loaded", "Mute (Sessiz)" }]=])
 s = s:gsub([=[Pop = 124815381429574,%s*%["Bubble Pop"%] = 106994752352532,%s*Steam = 18317665126,%s*Loaded = 71450094482101,]=],
-           [=[["Bubble Pop"] = 106994752352532,
+           [=[["Mario Coin"] = 138159357,
+			["Bubble Pop"] = 106994752352532,
 			Pop = 124815381429574,
 			iPhone = 4592452646,
 			Discord = 570433034,
 			Steam = 195868961,
-			["Mario Coin"] = 138159357,
 			["Minecraft Ding"] = 131070686,
 			["Chime / Çan"] = 4590662766,
 			Bell = 6670771770,
