@@ -312,6 +312,20 @@ s = replaceLiteral(s, [=[		local Packets = v20:AddTab("Packets", "package")
 
 		Packets:AddToggle("PacketLagToggle", {]=])
 
+-- Expose internal Resonance / Angel Hub tables for custom tabs
+s = replaceLiteral(s, [=[fn18("Script loaded in " .. math.round((tick() - getgenv().LoadTime) * 100) / 100 .. " seconds", "Resonance", 71450094482101)]=],
+[=[pcall(function()
+		local g = getgenv and getgenv() or _G
+		g.AngelHubTbl12 = tbl12
+		g.AngelHubTbl11 = tbl11
+		g.AngelHubTbl7 = tbl7
+		g.AngelHubTbl8 = tbl8
+		g.AngelHubTbl9 = tbl9
+		g.AngelHubTbl14 = tbl14
+		g.AngelHubNotify = fn18
+	end)
+	fn18("Script loaded in " .. math.round((tick() - getgenv().LoadTime) * 100) / 100 .. " seconds", "Angel Hub", 71450094482101)]=])
+
 -- 4) Derle ve calistir
 local fn, err = loadstring(s, "@AngelHub")
 if not fn then
@@ -1298,6 +1312,464 @@ task.spawn(function()
 			if currentSound then currentSound:Stop() end
 		end)
 	end)
+
+	--// ANGEL HUB - TARGET 2 TAB (Ownership Kick Engine) \\--
+	local okTarget2, errTarget2 = pcall(function()
+		local target2Order = 5.2
+		pcall(function()
+			local tbList = Library.TabButtons
+			if tbList and #tbList > 0 then
+				for _, tb in ipairs(tbList) do
+					local bName = (tb and tb.Button and tb.Button.Name) or ""
+					local lText = (tb and tb.Label and tb.Label.Text) or ""
+					if bName:find("Target") or lText:find("Target") then
+						target2Order = (tb.Button.LayoutOrder or 5) + 0.1
+						break
+					end
+				end
+			end
+		end)
+
+		local Target2Tab = Window:AddTab("<b>Target 2</b>", "crosshair", "Target 2 & Ownership Kick", target2Order)
+		local LeftBox = (Target2Tab.AddLeftGroupbox and Target2Tab:AddLeftGroupbox("Target Selection / Hedef", "circle-user-round")) or (Target2Tab.Left and Target2Tab.Left:AddGroupbox("Target Selection / Hedef", "circle-user-round"))
+		local RightBox = (Target2Tab.AddRightGroupbox and Target2Tab:AddRightGroupbox("Ownership Kick", "skull")) or (Target2Tab.Right and Target2Tab.Right:AddGroupbox("Ownership Kick", "skull"))
+
+		local kickMethod = "Velocity Desync / Hız & Desenkron"
+		local removeAntiKick = true
+		local forceRagdoll = true
+		local disableCollisions = true
+		local kickDelay = 0.15
+		local kickHeight = 18
+		local loopKickEnabled = false
+		local loopKickThread = nil
+
+		local targetDropdown = nil
+		local targetStatusLabel = LeftBox:AddLabel("Status: Ready / Hazır", true)
+		local targetDistLabel = LeftBox:AddLabel("Distance / Mesafe: N/A", true)
+
+		local function getPlayerList()
+			local list = { "[All Players / Herkes]", "[Random / Rastgele]" }
+			for _, p in ipairs(Players:GetPlayers()) do
+				if p ~= LocalPlayer then
+					table.insert(list, p.DisplayName .. " (@" .. p.Name .. ")")
+				end
+			end
+			return list
+		end
+
+		local function getPlayerFromFormatted(str)
+			if not str then return nil end
+			local username = str:match("%(@([^%)]+)%)")
+			if username then
+				return Players:FindFirstChild(username)
+			end
+			return Players:FindFirstChild(str)
+		end
+
+		local function getSelectedTargets()
+			local targets = {}
+			local currentVal = (targetDropdown and targetDropdown.Value)
+			if type(currentVal) == "table" then
+				for k, v in pairs(currentVal) do
+					if v then
+						if k == "[All Players / Herkes]" then
+							for _, p in ipairs(Players:GetPlayers()) do
+								if p ~= LocalPlayer then table.insert(targets, p) end
+							end
+							return targets
+						elseif k == "[Random / Rastgele]" then
+							local plrs = {}
+							for _, p in ipairs(Players:GetPlayers()) do
+								if p ~= LocalPlayer then table.insert(plrs, p) end
+							end
+							if #plrs > 0 then table.insert(targets, plrs[math.random(1, #plrs)]) end
+							return targets
+						else
+							local p = getPlayerFromFormatted(k)
+							if p then table.insert(targets, p) end
+						end
+					end
+				end
+			elseif type(currentVal) == "string" then
+				if currentVal == "[All Players / Herkes]" then
+					for _, p in ipairs(Players:GetPlayers()) do
+						if p ~= LocalPlayer then table.insert(targets, p) end
+					end
+				elseif currentVal == "[Random / Rastgele]" then
+					local plrs = {}
+					for _, p in ipairs(Players:GetPlayers()) do
+						if p ~= LocalPlayer then table.insert(plrs, p) end
+					end
+					if #plrs > 0 then table.insert(targets, plrs[math.random(1, #plrs)]) end
+				else
+					local p = getPlayerFromFormatted(currentVal)
+					if p then table.insert(targets, p) end
+				end
+			end
+			return targets
+		end
+
+		local function updatePlayerDropdown()
+			if targetDropdown and targetDropdown.SetValues then
+				pcall(function()
+					local newList = getPlayerList()
+					targetDropdown:SetValues(newList)
+				end)
+			end
+		end
+
+		Players.PlayerAdded:Connect(function()
+			task.wait(1)
+			updatePlayerDropdown()
+		end)
+		Players.PlayerRemoving:Connect(function()
+			task.wait(0.5)
+			updatePlayerDropdown()
+		end)
+
+		targetDropdown = LeftBox:AddDropdown("Target2SelectedPlayer", {
+			Values = getPlayerList(),
+			Default = 1,
+			Multi = false,
+			Text = "Target Player / Hedef",
+			Tooltip = "Select target player(s) for Ownership Kick",
+			Callback = function(val)
+				pcall(function()
+					local targets = getSelectedTargets()
+					if #targets == 1 and targets[1].Character and targets[1].Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+						local dist = math.floor((targets[1].Character.HumanoidRootPart.Position - LocalPlayer.Character.HumanoidRootPart.Position).Magnitude)
+						targetDistLabel:SetText("Distance / Mesafe: " .. dist .. " studs")
+						targetStatusLabel:SetText("Target: " .. targets[1].DisplayName)
+					elseif #targets > 1 then
+						targetDistLabel:SetText("Targets Count: " .. #targets)
+						targetStatusLabel:SetText("Target: Multiple Players (" .. #targets .. ")")
+					else
+						targetDistLabel:SetText("Distance / Mesafe: N/A")
+						targetStatusLabel:SetText("Target: None / Yok")
+					end
+				end)
+			end
+		})
+
+		LeftBox:AddButton("🔄 Refresh List / Yenile", function()
+			updatePlayerDropdown()
+		end)
+
+		LeftBox:AddButton("🎯 Select Closest / En Yakını Seç", function()
+			pcall(function()
+				local myChar = LocalPlayer.Character
+				local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+				if not myRoot then return end
+				local closestPlayer = nil
+				local closestDist = math.huge
+				for _, p in ipairs(Players:GetPlayers()) do
+					if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+						local d = (p.Character.HumanoidRootPart.Position - myRoot.Position).Magnitude
+						if d < closestDist then
+							closestDist = d
+							closestPlayer = p
+						end
+					end
+				end
+				if closestPlayer and targetDropdown and targetDropdown.SetValue then
+					local str = closestPlayer.DisplayName .. " (@" .. closestPlayer.Name .. ")"
+					targetDropdown:SetValue(str)
+				end
+			end)
+		end)
+
+		-- CORE OWNERSHIP KICK FUNCTION
+		local function doOwnershipKickOnPlayer(targetPlayer)
+			if not targetPlayer or targetPlayer == LocalPlayer or not targetPlayer.Parent then return false end
+			local char = targetPlayer.Character
+			if not char or not char.Parent then return false end
+			local root = char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso")
+			local hum = char:FindFirstChildOfClass("Humanoid")
+			if not root or not hum or hum.Health <= 0 then return false end
+
+			local myChar = LocalPlayer.Character
+			local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar:FindFirstChild("Torso"))
+			if not myRoot then return false end
+
+			local tbl12 = getgenv().AngelHubTbl12
+			local tbl7 = getgenv().AngelHubTbl7
+			local tbl8 = getgenv().AngelHubTbl8
+			local tbl11 = getgenv().AngelHubTbl11
+
+			-- Break InPlot protection if needed
+			pcall(function()
+				local inPlot = targetPlayer:FindFirstChild("InPlot")
+				if inPlot and inPlot.Value == true then
+					if tbl12 and tbl12.BreakPlot then
+						tbl12.BreakPlot(targetPlayer)
+					end
+				end
+			end)
+
+			-- 1. Remove Anti-Kick (destroy NinjaShuriken / Sticky welds / GrabParts)
+			if removeAntiKick then
+				pcall(function()
+					if tbl12 and tbl12.RemoveSticky then
+						tbl12.RemoveSticky(char)
+					else
+						for _, ch in ipairs(char:GetChildren()) do
+							if ch.Name == "NinjaShuriken" or ch.Name == "StickyWeld" or ch.Name == "GrabParts" or ch:IsA("WeldConstraint") then
+								pcall(function() ch:Destroy() end)
+							end
+						end
+					end
+				end)
+			end
+
+			-- 2. Force Ragdoll
+			if forceRagdoll then
+				pcall(function()
+					if tbl12 and tbl12.Ragdoll then
+						tbl12.Ragdoll(char)
+					else
+						local ragRemote = ReplicatedStorage:FindFirstChild("CharacterEvents") and ReplicatedStorage.CharacterEvents:FindFirstChild("RagdollRemote")
+						if ragRemote then ragRemote:FireServer(char) end
+					end
+				end)
+			end
+
+			-- 3. Disable Collisions
+			if disableCollisions then
+				pcall(function()
+					if tbl12 and tbl12.ToggleCollisions then
+						tbl12.ToggleCollisions(char, false)
+					else
+						for _, p in ipairs(char:GetDescendants()) do
+							if p:IsA("BasePart") then p.CanCollide = false end
+						end
+					end
+				end)
+			end
+
+			-- 4. Take Network Ownership (SNO)
+			pcall(function()
+				local setNetRemote = (tbl11 and tbl11.SetNetworkOwner) or (ReplicatedStorage:FindFirstChild("GrabEvents") and ReplicatedStorage.GrabEvents:FindFirstChild("SetNetworkOwner"))
+				if tbl12 and tbl12.SNO then
+					tbl12.SNO(root)
+				elseif setNetRemote then
+					setNetRemote:FireServer(root, myRoot.CFrame)
+				end
+			end)
+
+			-- 5. Grab part
+			pcall(function()
+				if tbl12 and tbl12.Grab then
+					tbl12.Grab(root)
+				end
+			end)
+
+			-- 6. Execute Kick Payload based on method
+			if kickMethod == "Void Drop / Boşluğa Düşürme" then
+				local voidCFrame = CFrame.new(root.Position.X, -50000, root.Position.Z)
+				if tbl12 and tbl12.Teleport then
+					tbl12.Teleport(root, voidCFrame)
+				else
+					root.CFrame = voidCFrame
+				end
+				task.wait(0.1)
+				pcall(function()
+					if tbl12 and tbl12.RNO then tbl12.RNO(root) end
+				end)
+			elseif kickMethod == "Sky Launch / Gökyüzü" then
+				local skyCFrame = CFrame.new(root.Position.X, 100000, root.Position.Z)
+				if tbl12 and tbl12.Teleport then
+					tbl12.Teleport(root, skyCFrame)
+				else
+					root.CFrame = skyCFrame
+				end
+				task.wait(0.1)
+				pcall(function()
+					if tbl12 and tbl12.RNO then tbl12.RNO(root) end
+				end)
+			else
+				-- Standard Velocity Desync (The true FTAP Ownership Kick)
+				local kickAP = root:FindFirstChild("KickAP")
+				local kickAO = root:FindFirstChild("KickAO")
+				local weldHRP = root:FindFirstChild("WeldHRP")
+
+				if kickAP then pcall(function() kickAP:Destroy() end) end
+				if kickAO then pcall(function() kickAO:Destroy() end) end
+				if weldHRP then weldHRP.Enabled = false end
+
+				local targetPos = myRoot.Position + Vector3.new(0, kickHeight, -10)
+				kickAP = Instance.new("BodyPosition")
+				kickAP.Name = "KickAP"
+				kickAP.D = 200
+				kickAP.P = 100000
+				kickAP.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+				kickAP.Position = targetPos
+				kickAP.Parent = root
+
+				local bodyGyro = Instance.new("BodyGyro")
+				bodyGyro.Name = "KickAO"
+				bodyGyro.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+				bodyGyro.D = 200
+				bodyGyro.P = 100000
+				bodyGyro.CFrame = CFrame.Angles(math.rad(math.random(1, 360)), math.rad(math.random(1, 360)), math.rad(math.random(1, 360)))
+				bodyGyro.Parent = root
+
+				if tbl12 and tbl12.Teleport then
+					tbl12.Teleport(root, CFrame.new(targetPos))
+				else
+					root.CFrame = CFrame.new(targetPos)
+				end
+
+				task.wait(kickDelay)
+
+				pcall(function()
+					if tbl12 and tbl12.RNO then
+						tbl12.RNO(root)
+					end
+				end)
+			end
+
+			return true
+		end
+
+		-- RIGHT GROUPBOX: OWNERSHIP KICK BUTTONS & SETTINGS
+		RightBox:AddButton("⚡ Execute Ownership Kick", function()
+			local targets = getSelectedTargets()
+			if #targets == 0 then
+				if Library and Library.Notify then
+					Library:Notify({ Title = "Target 2", Description = "Lütfen önce bir hedef oyuncu seçin!", Time = 4 })
+				end
+				return
+			end
+			task.spawn(function()
+				targetStatusLabel:SetText("Status: Kicking " .. #targets .. " target(s)...")
+				local kickedCount = 0
+				for _, t in ipairs(targets) do
+					if doOwnershipKickOnPlayer(t) then
+						kickedCount = kickedCount + 1
+					end
+					task.wait(0.08)
+				end
+				targetStatusLabel:SetText("Status: Kicked " .. kickedCount .. " player(s)!")
+				if Library and Library.Notify then
+					Library:Notify({
+						Title = "⚡ Ownership Kick",
+						Description = kickedCount .. " oyuncuya Ownership Kick uygulandı!",
+						Time = 4
+					})
+				end
+			end)
+		end)
+
+		RightBox:AddToggle("AngelHubLoopOwnershipKick", {
+			Text = "🔄 Loop Ownership Kick",
+			Default = false,
+			Tooltip = "Hedef(ler) sunucuda var olduğu veya yeniden doğduğu sürece sürekli kick atar",
+			Callback = function(val)
+				loopKickEnabled = val
+				if loopKickThread then
+					pcall(task.cancel, loopKickThread)
+					loopKickThread = nil
+				end
+				if val then
+					loopKickThread = task.spawn(function()
+						while loopKickEnabled do
+							local targets = getSelectedTargets()
+							if #targets > 0 then
+								for _, t in ipairs(targets) do
+									if not loopKickEnabled then break end
+									doOwnershipKickOnPlayer(t)
+									task.wait(0.1)
+								end
+							end
+							task.wait(0.3)
+						end
+					end)
+				end
+			end
+		}):AddKeyPicker("LoopOwnershipKickK", { Text = "Loop Ownership Kick", Default = nil, Mode = "Toggle", NoUI = false, SyncToggleState = true })
+
+		RightBox:AddButton("💣 Kick Entire Server / Sunucuyu At", function()
+			task.spawn(function()
+				local count = 0
+				local plrs = Players:GetPlayers()
+				if Library and Library.Notify then
+					Library:Notify({ Title = "Target 2", Description = "Tüm sunucuya Ownership Kick başlatıldı...", Time = 3 })
+				end
+				for _, p in ipairs(plrs) do
+					if p ~= LocalPlayer then
+						if doOwnershipKickOnPlayer(p) then count = count + 1 end
+						task.wait(0.08)
+					end
+				end
+				if Library and Library.Notify then
+					Library:Notify({ Title = "⚡ Server Kicked", Description = count .. " oyuncu sunucudan atıldı!", Time = 5 })
+				end
+			end)
+		end)
+
+		RightBox:AddDivider("Kick Ayarları / Settings")
+
+		RightBox:AddDropdown("AngelHubKickMethod", {
+			Values = { "Velocity Desync / Hız & Desenkron", "Void Drop / Boşluğa Düşürme", "Sky Launch / Gökyüzü" },
+			Default = 1,
+			Multi = false,
+			Text = "Kick Yöntemi / Method",
+			Callback = function(val)
+				kickMethod = val
+			end
+		})
+
+		RightBox:AddToggle("AngelHubRemoveAntiKick", {
+			Text = "Remove Anti-Kick",
+			Default = true,
+			Tooltip = "Hedefin üzerindeki anti-kick koruma eşyalarını siler",
+			Callback = function(val)
+				removeAntiKick = val
+			end
+		})
+
+		RightBox:AddToggle("AngelHubForceRagdoll", {
+			Text = "Force Ragdoll",
+			Default = true,
+			Tooltip = "Hedefi sahiplik almadan önce ragdoll durumuna sokar",
+			Callback = function(val)
+				forceRagdoll = val
+			end
+		})
+
+		RightBox:AddToggle("AngelHubDisableCollisions", {
+			Text = "Disable Collisions",
+			Default = true,
+			Tooltip = "Hedefin engellere takılmasını engellemek için çarpışmasını kapatır",
+			Callback = function(val)
+				disableCollisions = val
+			end
+		})
+
+		RightBox:AddSlider("AngelHubKickHeight", {
+			Text = "Kick Height / Yükseklik",
+			Default = 18,
+			Min = 5,
+			Max = 50,
+			Rounding = 0,
+			Callback = function(val)
+				kickHeight = val
+			end
+		})
+
+		RightBox:AddSlider("AngelHubKickDelay", {
+			Text = "Kick Delay (Saniye)",
+			Default = 15,
+			Min = 5,
+			Max = 50,
+			Rounding = 0,
+			Suffix = "0ms",
+			Callback = function(val)
+				kickDelay = val / 100
+			end
+		})
+	end)
+	if not okTarget2 then warn("[Angel Hub] Target2Tab hatasi: " .. tostring(errTarget2)) end
 	if not okMusic then warn("[Angel Hub] MusicTab hatasi: " .. tostring(errMusic)) end
 
 	--// ANGEL HUB - MULTI-LANGUAGE SYSTEM (Tüm Diller İçin Dil Seçeneği) \\--
@@ -1350,6 +1822,7 @@ task.spawn(function()
 				Combat = "Savaş",
 				Invincibility = "Ölümsüzlük",
 				Target = "Hedef",
+				["Target 2"] = "Hedef 2",
 				Blobman = "Blobman",
 				Spider = "Örümcek",
 				Music = "Müzik",
@@ -1368,6 +1841,7 @@ task.spawn(function()
 				Combat = "Combat",
 				Invincibility = "Invincibility",
 				Target = "Target",
+				["Target 2"] = "Target 2",
 				Blobman = "Blobman",
 				Spider = "Spider",
 				Music = "Music",
