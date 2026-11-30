@@ -58,7 +58,7 @@ s = s:gsub("V2%.9", "V1.2")
 
 -- Crack ve Cracked ifadelerini tamamen kaldir
 s = s:gsub([[Greetings:AddLabel%({ Text = [^\n]-Welcome to.-}%)]], [[Greetings:AddLabel({ Text = "Welcome to <b><font color=\"#4dabf7\">Angel Hub v1.2</font></b>", DoesWrap = true })
-		Greetings:AddLabel({ Text = "<b>👑 Creator:</b> <font color=\"#4dabf7\">erdemomer2755</font>", DoesWrap = true })]])
+		Greetings:AddLabel({ Text = "<b>👑 Creator:</b> <font color=\"#4dabf7\">omer_keko9</font> (@DarkNovaX)", DoesWrap = true })]])
 s = s:gsub([[Greetings:AddLabel%({ Text = [^\n]-InLoad.-}%)]], "")
 s = s:gsub([[Greetings:AddLabel%({ Text = [^\n]-cracked by.-}%)]], "")
 s = s:gsub([[Greetings:AddLabel%({ Text = [^\n]-dont stop.-}%)]], "")
@@ -71,7 +71,7 @@ s = s:gsub("angelhub cracked", "angelhub")
 s = s:gsub("https://t%%.me/Scriptftap", "Angel Hub")
 
 -- Footer ve Creator bilgisi
-s = s:gsub([=[Footer = %("<b>Project Resonance %%%* | FTAP</b>"%)%:format%("v2%.9"%),]=], [=[Footer = "<b>Angel Hub v1.2 | Creator: erdemomer2755 | FTAP</b>",]=])
+s = s:gsub([=[Footer = %("<b>Project Resonance %%%* | FTAP</b>"%)%:format%("v2%.9"%),]=], [=[Footer = "<b>Angel Hub v1.2 | Creator: omer_keko9 | FTAP</b>",]=])
 
 -- Misc sekmesini tamamen kaldir (Lists eklenmeden once Misc yok edilir)
 s = s:gsub([[local Whitelist = tbl15%.Lists%:AddLeftGroupbox]], [[pcall(function()
@@ -126,7 +126,7 @@ s = s:gsub("label%.Position = UDim2%.fromOffset%(viewportSize%.X %* 0%.5, viewpo
            "label.Position = UDim2.new(0.5, 0, 0, 14) label.Size = UDim2.fromOffset(360, 34)")
 s = s:gsub("screenGui%.IgnoreGuiInset = true", "screenGui.IgnoreGuiInset = false")
 s = s:gsub("(Watermark%s*=%s*lib:AddDraggableLabel%(\"Angel Hub\"%))",
-           "%1\nif Watermark and Watermark.Label then local L = Watermark.Label L.Text = \"Angel Hub v1.2 | Creator: erdemomer2755\" L.BackgroundColor3 = Color3.fromRGB(0, 0, 0) L.BackgroundTransparency = 0 L.TextSize = 17 L.AnchorPoint = Vector2.new(0.5, 0) L.Position = UDim2.new(0.5, 0, 0, 2) L.AutomaticSize = Enum.AutomaticSize.X L.Size = UDim2.fromOffset(0, 26) local pad = L:FindFirstChildOfClass(\"UIPadding\") if pad then pad.PaddingLeft = UDim.new(0, 14) pad.PaddingRight = UDim.new(0, 14) pad.PaddingTop = UDim.new(0, 4) pad.PaddingBottom = UDim.new(0, 4) end end")
+           "%1\nif Watermark and Watermark.Label then local L = Watermark.Label L.Text = \"Angel Hub v1.2 | Creator: omer_keko9\" L.BackgroundColor3 = Color3.fromRGB(0, 0, 0) L.BackgroundTransparency = 0 L.TextSize = 17 L.AnchorPoint = Vector2.new(0.5, 0) L.Position = UDim2.new(0.5, 0, 0, 2) L.AutomaticSize = Enum.AutomaticSize.X L.Size = UDim2.fromOffset(0, 26) local pad = L:FindFirstChildOfClass(\"UIPadding\") if pad then pad.PaddingLeft = UDim.new(0, 14) pad.PaddingRight = UDim.new(0, 14) pad.PaddingTop = UDim.new(0, 4) pad.PaddingBottom = UDim.new(0, 4) end end")
 
 s = s:gsub("WatermarkPosition = Watermark and Watermark.Label and fn21%(Watermark%.Label%.Position%)", "WatermarkPosition = nil")
 s = s:gsub("WatermarkScreenPosition = Watermark and Watermark.Label and fn23%(Watermark%.Label%)", "WatermarkScreenPosition = nil")
@@ -455,7 +455,16 @@ task.spawn(function()
 						mBox:AddLabel({ Text = "<b>Angel Hub Mascot</b>", DoesWrap = true })
 					end
 					mBox:AddLabel({ Text = "Version: <b>v1.2</b>", DoesWrap = true })
-					mBox:AddLabel({ Text = "<b>👑 Creator:</b> <font color=\"#4dabf7\">erdemomer2755</font>", DoesWrap = true })
+					mBox:AddImage("AngelHubCreatorAvatar", {
+						Image = "rbxthumb://type=AvatarHeadShot&id=4335849614&w=150&h=150",
+						Height = 90,
+						Color = Color3.new(1, 1, 1),
+						Transparency = 0,
+						BackgroundTransparency = 1,
+						ScaleType = Enum.ScaleType.Fit,
+					})
+					mBox:AddLabel({ Text = "<b>👑 Creator:</b> <font color=\"#4dabf7\">omer_keko9</font>", DoesWrap = true })
+					mBox:AddLabel({ Text = "Roblox: <b>DarkNovaX</b> (#4335849614)", DoesWrap = true })
 				end
 			end
 		end)
