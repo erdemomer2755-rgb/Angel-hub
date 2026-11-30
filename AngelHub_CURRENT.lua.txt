@@ -151,6 +151,25 @@ local function replaceLiteral(str, old, new)
 	return str
 end
 
+-- Creator profilini Home sekmesinde Statistics ustune buyuk boyutta ekle
+s = replaceLiteral(s, [=[local Statistics = tbl15.Home:AddRightGroupbox("Statistics", "chart-no-axes-combined")]=], [=[local CreatorBox = tbl15.Home:AddRightGroupbox("👑 Creator Profile", "crown")
+		CreatorBox:AddImage("CreatorRobloxAvatar", {
+			Image = "rbxthumb://type=AvatarBust&id=4335849614&w=180&h=180",
+			Height = 150,
+			Color = Color3.new(1, 1, 1),
+			Transparency = 0,
+			BackgroundTransparency = 1,
+			ScaleType = Enum.ScaleType.Fit,
+		})
+		CreatorBox:AddLabel({ Text = "<b>👑 Creator:</b> <font color=\"#4dabf7\">omer_keko9</font>", DoesWrap = true })
+		CreatorBox:AddLabel({ Text = "Display Name: <b>DarkNovaX</b>", DoesWrap = true })
+		CreatorBox:AddLabel({ Text = "Roblox ID: <b>4335849614</b>", DoesWrap = true })
+		CreatorBox:AddLabel({ Text = "Project: <b>Angel Hub v1.2</b>", DoesWrap = true })
+	end
+
+	do
+		local Statistics = tbl15.Home:AddRightGroupbox("Statistics", "chart-no-axes-combined")]=])
+
 s = replaceLiteral(s, [=[WindowTitle = New("TextLabel", {
             BackgroundTransparency = 1,
             Size = UDim2.new(0, X, 1, 0),
@@ -455,16 +474,6 @@ task.spawn(function()
 						mBox:AddLabel({ Text = "<b>Angel Hub Mascot</b>", DoesWrap = true })
 					end
 					mBox:AddLabel({ Text = "Version: <b>v1.2</b>", DoesWrap = true })
-					mBox:AddImage("AngelHubCreatorAvatar", {
-						Image = "rbxthumb://type=AvatarHeadShot&id=4335849614&w=150&h=150",
-						Height = 90,
-						Color = Color3.new(1, 1, 1),
-						Transparency = 0,
-						BackgroundTransparency = 1,
-						ScaleType = Enum.ScaleType.Fit,
-					})
-					mBox:AddLabel({ Text = "<b>👑 Creator:</b> <font color=\"#4dabf7\">omer_keko9</font>", DoesWrap = true })
-					mBox:AddLabel({ Text = "Roblox: <b>DarkNovaX</b> (#4335849614)", DoesWrap = true })
 				end
 			end
 		end)
