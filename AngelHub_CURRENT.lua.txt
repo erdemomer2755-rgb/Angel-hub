@@ -1313,7 +1313,7 @@ task.spawn(function()
 		end)
 	end)
 
-	--// ANGEL HUB - TARGET 2 TAB (XOCU Premium Ownership Kick Engine) \\--
+	--// ANGEL HUB - TARGET 2 TAB (Ownership Kick Engine) \\--
 	local okTarget2, errTarget2 = pcall(function()
 		local target2Order = 5.2
 		pcall(function()
@@ -1330,11 +1330,11 @@ task.spawn(function()
 			end
 		end)
 
-		local Target2Tab = Window:AddTab("<b>Target 2</b>", "crosshair", "Target 2 & XOCU Ownership Kick", target2Order)
+		local Target2Tab = Window:AddTab("<b>Target 2</b>", "crosshair", "Target 2 & Ownership Kick", target2Order)
 		local LeftBox = (Target2Tab.AddLeftGroupbox and Target2Tab:AddLeftGroupbox("Target Selection / Hedef", "circle-user-round")) or (Target2Tab.Left and Target2Tab.Left:AddGroupbox("Target Selection / Hedef", "circle-user-round"))
-		local RightBox = (Target2Tab.AddRightGroupbox and Target2Tab:AddRightGroupbox("XOCU Ownership Kick", "skull")) or (Target2Tab.Right and Target2Tab.Right:AddGroupbox("XOCU Ownership Kick", "skull"))
+		local RightBox = (Target2Tab.AddRightGroupbox and Target2Tab:AddRightGroupbox("Ownership Kick", "skull")) or (Target2Tab.Right and Target2Tab.Right:AddGroupbox("Ownership Kick", "skull"))
 
-		local selectedKickMode = "Xocu Ownership Kick(80+ fps)"
+		local selectedKickMode = "Ownership Kick (80+ fps)"
 		local ownershipKickActive = false
 		local ownershipKickTask = nil
 		local ownershipKickConnections = {}
@@ -1446,7 +1446,7 @@ task.spawn(function()
 			Default = 1,
 			Multi = false,
 			Text = "Target Player / Hedef Oyuncu",
-			Tooltip = "XOCU Ownership Kick için hedef oyuncuyu seçin",
+			Tooltip = "Ownership Kick için hedef oyuncuyu seçin",
 			Callback = function(val)
 				updateTargetDetails()
 			end
@@ -1521,7 +1521,7 @@ task.spawn(function()
 			end
 		})
 
-		-- XOCU OWNERSHIP ENGINE
+		-- OWNERSHIP ENGINE
 		local function cleanupConnections()
 			for _, conn in ipairs(ownershipKickConnections) do
 				pcall(function() conn:Disconnect() end)
@@ -1544,14 +1544,14 @@ task.spawn(function()
 			end)
 		end
 
-		local function startXocuOwnershipKick(specificTarget, runOnceTime)
+		local function startOwnershipKick(specificTarget, runOnceTime)
 			cleanupConnections()
 			ownershipKickActive = true
 
 			local target = specificTarget or getSelectedTarget()
 			if not target then
 				if Library and Library.Notify then
-					Library:Notify({ Title = "XOCU Ownership Kick", Description = "Lütfen önce bir hedef seçin!", Time = 3 })
+					Library:Notify({ Title = "Ownership Kick", Description = "Lütfen önce bir hedef seçin!", Time = 3 })
 				end
 				ownershipKickActive = false
 				return
@@ -1573,7 +1573,7 @@ task.spawn(function()
 				local ZERO_VECTOR = Vector3.new(0, 0, 0)
 				local kickStartTime = tick()
 
-				if mode == "Xocu Ownership Kick(80+ fps)" then
+				if mode == "Ownership Kick (80+ fps)" then
 					local myChar = LocalPlayer.Character
 					local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
 					if not myRoot then ownershipKickActive = false return end
@@ -1719,7 +1719,7 @@ task.spawn(function()
 					cleanupBodies()
 					if myRoot then myRoot.CFrame = savedPos end
 
-				elseif mode == "Xocu UPGRADED Ownership Kick" then
+				elseif mode == "UPGRADED Ownership Kick" then
 					local myChar = LocalPlayer.Character
 					local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
 					if not myRoot then ownershipKickActive = false return end
@@ -1993,49 +1993,49 @@ task.spawn(function()
 			end)
 		end
 
-		-- RIGHT GROUPBOX: XOCU OWNERSHIP KICK CONTROLS
-		RightBox:AddDropdown("XocuOwnershipMode", {
+		-- RIGHT GROUPBOX: OWNERSHIP KICK CONTROLS
+		RightBox:AddDropdown("OwnershipMode", {
 			Values = {
-				"Xocu Ownership Kick(80+ fps)",
-				"Xocu UPGRADED Ownership Kick",
+				"Ownership Kick (80+ fps)",
+				"UPGRADED Ownership Kick",
 				"Ownership Kick fast",
 				"Ownership Kick For Exploiter"
 			},
 			Default = 1,
 			Multi = false,
 			Text = "Select Ownership Mode",
-			Tooltip = "XOCU Premium Ownership Kick modunu seçin",
+			Tooltip = "Ownership Kick modunu seçin",
 			Callback = function(val)
 				selectedKickMode = val
 			end
 		})
 
-		RightBox:AddToggle("XocuEnableOwnershipKick", {
+		RightBox:AddToggle("EnableOwnershipKick", {
 			Text = "Enable Ownership Kick",
 			Default = false,
-			Tooltip = "XOCU Ownership Kick motorunu açar veya kapatır",
+			Tooltip = "Ownership Kick motorunu açar veya kapatır",
 			Callback = function(val)
 				if val then
-					startXocuOwnershipKick(nil, nil)
+					startOwnershipKick(nil, nil)
 				else
 					cleanupConnections()
 				end
 			end
-		}):AddKeyPicker("XocuOwnershipKickK", { Text = "XOCU Ownership Kick", Default = nil, Mode = "Toggle", NoUI = false, SyncToggleState = true })
+		}):AddKeyPicker("OwnershipKickK", { Text = "Ownership Kick", Default = nil, Mode = "Toggle", NoUI = false, SyncToggleState = true })
 
 		RightBox:AddButton("⚡ Execute Once / Tek Seferlik Kick", function()
 			local t = getSelectedTarget()
 			if not t then
 				if Library and Library.Notify then
-					Library:Notify({ Title = "XOCU Kick", Description = "Önce hedef seçin!", Time = 3 })
+					Library:Notify({ Title = "Ownership Kick", Description = "Önce hedef seçin!", Time = 3 })
 				end
 				return
 			end
 			task.spawn(function()
 				if Library and Library.Notify then
-					Library:Notify({ Title = "⚡ XOCU Kick", Description = t.DisplayName .. " oyuncusuna kick başlatıldı...", Time = 3 })
+					Library:Notify({ Title = "⚡ Ownership Kick", Description = t.DisplayName .. " oyuncusuna kick başlatıldı...", Time = 3 })
 				end
-				startXocuOwnershipKick(t, 2.0)
+				startOwnershipKick(t, 2.0)
 			end)
 		end)
 
@@ -2043,11 +2043,11 @@ task.spawn(function()
 			task.spawn(function()
 				local plrs = Players:GetPlayers()
 				if Library and Library.Notify then
-					Library:Notify({ Title = "💣 XOCU Server Kick", Description = "Tüm sunucuya Ownership Kick başlatılıyor...", Time = 3 })
+					Library:Notify({ Title = "💣 Server Kick", Description = "Tüm sunucuya Ownership Kick başlatılıyor...", Time = 3 })
 				end
 				for _, p in ipairs(plrs) do
 					if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-						startXocuOwnershipKick(p, 1.8)
+						startOwnershipKick(p, 1.8)
 						task.wait(2.0)
 					end
 				end
@@ -2058,7 +2058,7 @@ task.spawn(function()
 			end)
 		end)
 
-		RightBox:AddToggle("XocuSpamOwnership", {
+		RightBox:AddToggle("SpamOwnership", {
 			Text = "Spam Ownership (Sahiplik Spamla)",
 			Default = false,
 			Tooltip = "Hedefin HumanoidRootPart nesnesine sürekli SetNetworkOwner gönderir",
@@ -2083,7 +2083,7 @@ task.spawn(function()
 			end
 		})
 
-		RightBox:AddDivider("XOCU Kick Info")
+		RightBox:AddDivider("Ownership Kick Info")
 	end)
 	if not okTarget2 then warn("[Angel Hub] Target2Tab hatasi: " .. tostring(errTarget2)) end
 	if not okMusic then warn("[Angel Hub] MusicTab hatasi: " .. tostring(errMusic)) end
