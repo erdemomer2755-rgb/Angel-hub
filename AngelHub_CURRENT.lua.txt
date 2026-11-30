@@ -94,6 +94,9 @@ s = s:gsub("lib3%:LoadAutoloadConfig%(%)", [[lib3:LoadAutoloadConfig()
 		if options and options.CustomNotificationSound then
 			options.CustomNotificationSound:SetValue("138159357")
 		end
+		if toggles and toggles.AntiPacketLag then
+			toggles.AntiPacketLag:SetValue(true)
+		end
 	end)]])
 s = s:gsub([=[Pop = 124815381429574,%s*%["Bubble Pop"%] = 106994752352532,%s*Steam = 18317665126,%s*Loaded = 71450094482101,]=],
            [=[["Mario Coin"] = 138159357,
@@ -195,6 +198,166 @@ s = replaceLiteral(s, [=[WindowTitle = New("TextLabel", {
             Parent = TitleHolder,
         })]=])
 
+-- Anti Packet Lag Koruma Sistemi
+s = replaceLiteral(s, [=[AutoAntiLag = true,]=], [=[AutoAntiLag = true,
+							AntiPacketLag = true,]=])
+
+s = replaceLiteral(s, [=[							if not tbl16.IsLagging then
+								tbl16.IsLagging = true
+								tbl16.SizeChanged = false
+								fn18("Player: " .. v24 .. "\n" .. "Status: Started packet lagging\n" .. "Method: " .. method .. "\n" .. "Packet Size: " .. str7 .. " MB\n" .. "Preview: " .. preview, "Packet Lag Detected", nil, 7)
+							end]=], [=[							if not tbl16.IsLagging then
+								tbl16.IsLagging = true
+								tbl16.SizeChanged = false
+								fn18("Player: " .. v24 .. "\n" .. "Status: Started packet lagging\n" .. "Method: " .. method .. "\n" .. "Packet Size: " .. str7 .. " MB\n" .. "Preview: " .. preview, "Packet Lag Detected", nil, 7)
+								if tbl8.AntiPacketLag ~= false then
+									pcall(function()
+										if localPlayer and localPlayer:FindFirstChild("PlayerScripts") then
+											local ps = localPlayer.PlayerScripts
+											local cbm = ps:FindFirstChild("CharacterAndBeamMove")
+											if cbm then cbm.Enabled = false end
+										end
+									end)
+									task.spawn(function()
+										local plrs = (tbl7 and tbl7.PlayerList) or Players:GetPlayers()
+										for _, p in ipairs(plrs) do
+											if p ~= localPlayer then
+												local char = tbl12.Char(p)
+												if char then
+													local gp = char:FindFirstChild("GrabParts")
+													if gp then pcall(function() gp:Destroy() end) end
+												end
+											end
+										end
+									end)
+								end
+							end]=])
+
+s = replaceLiteral(s, [=[								if tick() - lastTime >= 8 then
+									tbl16.IsLagging = false
+									tbl16.SizeChanged = false
+									tbl16.LagCheck = nil
+									tbl16.LastSize = nil
+									fn18("Player: " .. v24 .. "\n" .. "Status: Stopped packet lagging\n" .. "Method: " .. method, "Packet Lag Ended")
+								end]=], [=[								if tick() - lastTime >= 8 then
+									tbl16.IsLagging = false
+									tbl16.SizeChanged = false
+									tbl16.LagCheck = nil
+									tbl16.LastSize = nil
+									fn18("Player: " .. v24 .. "\n" .. "Status: Stopped packet lagging\n" .. "Method: " .. method, "Packet Lag Ended")
+									if tbl8.AntiPacketLag ~= false and not (toggles and toggles.AntiLag and toggles.AntiLag.Value) then
+										pcall(function()
+											if localPlayer and localPlayer:FindFirstChild("PlayerScripts") then
+												local ps = localPlayer.PlayerScripts
+												local cbm = ps:FindFirstChild("CharacterAndBeamMove")
+												if cbm then cbm.Enabled = true end
+											end
+										end)
+									end
+								end]=])
+
+s = replaceLiteral(s, [=[								tbl12.SetAntiShurikenLag = function(antiShurikenLag)]=], [=[								tbl12.SetAntiPacketLag = function(antiPacketLag)
+									tbl8.AntiPacketLag = antiPacketLag
+									if not antiPacketLag then
+										if not (toggles and toggles.AntiLag and toggles.AntiLag.Value) then
+											pcall(function()
+												if localPlayer and localPlayer:FindFirstChild("PlayerScripts") then
+													local ps = localPlayer.PlayerScripts
+													local cbm = ps:FindFirstChild("CharacterAndBeamMove")
+													if cbm then cbm.Enabled = true end
+												end
+											end)
+										end
+										return
+									end
+									task.spawn(function()
+										local plrs = (tbl7 and tbl7.PlayerList) or Players:GetPlayers()
+										for _, p in ipairs(plrs) do
+											if p ~= localPlayer then
+												local char = tbl12.Char(p)
+												if char then
+													local gp = char:FindFirstChild("GrabParts")
+													if gp then pcall(function() gp:Destroy() end) end
+												end
+											end
+										end
+									end)
+									pcall(function()
+										if not getconnections or not hookfunction then return end
+										if not tbl7.HookedConnections then tbl7.HookedConnections = {} end
+										local rems = { tbl11.Packet, tbl11.CreateGrabLine }
+										for _, rem in ipairs(rems) do
+											if rem and rem.OnClientEvent then
+												for _, conn in ipairs(getconnections(rem.OnClientEvent)) do
+													if conn and conn.Function and not tbl7.HookedConnections[conn] then
+														local orig = conn.Function
+														tbl7.HookedConnections[conn] = orig
+														hookfunction(orig, function(sender, arg2, arg3, ...)
+															if tbl8.AntiPacketLag then
+																if (typeof(arg2) == "string" and #arg2 >= 400) or (typeof(arg3) == "string" and #arg3 >= 400) then
+																	return
+																end
+															end
+															return orig(sender, arg2, arg3, ...)
+														end)
+													end
+												end
+											end
+										end
+									end)
+								end
+
+								tbl12.SetAntiShurikenLag = function(antiShurikenLag)]=])
+
+s = replaceLiteral(s, [=[		Antis:AddToggle("AutoAntiLag", {
+			Text = "Auto Anti Lag",
+			Default = true,
+			Tooltip = "Enables anti-lag for you if too low fps",
+			Callback = function(autoAntiLag)
+				tbl8.AutoAntiLag = autoAntiLag
+			end,
+		})]=], [=[		Antis:AddToggle("AutoAntiLag", {
+			Text = "Auto Anti Lag",
+			Default = true,
+			Tooltip = "Enables anti-lag for you if too low fps",
+			Callback = function(autoAntiLag)
+				tbl8.AutoAntiLag = autoAntiLag
+			end,
+		})
+
+		Antis:AddToggle("AntiPacketLag", {
+			Text = "Anti Packet Lag",
+			Default = true,
+			Tooltip = "Blocks packet lag, massive remote payloads & grab flood",
+			Callback = function(val)
+				tbl8.AntiPacketLag = val
+				if tbl12.SetAntiPacketLag then
+					tbl12.SetAntiPacketLag(val)
+				end
+			end,
+		}):AddKeyPicker("AntiPacketLagK", { Text = "Anti Packet Lag", Default = nil, Mode = "Toggle", NoUI = false, SyncToggleState = true })]=])
+
+s = replaceLiteral(s, [=[		local Packets = v20:AddTab("Packets", "package")
+
+		Packets:AddToggle("PacketLagToggle", {]=], [=[		local Packets = v20:AddTab("Packets", "package")
+
+		Packets:AddToggle("PacketsAntiPacketLag", {
+			Text = "Anti Packet Lag Shield",
+			Default = true,
+			Tooltip = "Protects you from incoming packet lag attacks",
+			Callback = function(val)
+				tbl8.AntiPacketLag = val
+				if toggles and toggles.AntiPacketLag and toggles.AntiPacketLag.Value ~= val then
+					toggles.AntiPacketLag:SetValue(val)
+				end
+				if tbl12.SetAntiPacketLag then
+					tbl12.SetAntiPacketLag(val)
+				end
+			end,
+		})
+
+		Packets:AddToggle("PacketLagToggle", {]=])
+
 -- 4) Derle ve calistir
 local fn, err = loadstring(s, "@AngelHub")
 if not fn then
@@ -252,7 +415,14 @@ task.spawn(function()
 		end
 	end)
 
-	--// ANGEL HUB - ARKA PLAN YONETIMI (IMG_0006.png / background.png) \\--
+		-- Anti Packet Lag varsayilan acik
+	pcall(function()
+		if lib and lib.Toggles and lib.Toggles.AntiPacketLag then
+			lib.Toggles.AntiPacketLag:SetValue(true)
+		end
+	end)
+
+--// ANGEL HUB - ARKA PLAN YONETIMI (IMG_0006.png / background.png) \\--
 	local bgURL = "https://raw.githubusercontent.com/erdemomer2755-rgb/Angel-hub/main/background.png"
 	local bgPath = "Obsidian/custom_assets/background.png"
 	local bgFallbackPath = "AngelHub_bg.png"
@@ -1532,7 +1702,11 @@ task.spawn(function()
 				["Only Show Assigned"] = "Yalnızca Atananları Göster",
 				["Display"] = "Görünüm",
 				["Network"] = "Ağ",
-				["Notifications"] = "Bildirimler"
+				["Notifications"] = "Bildirimler",
+				["Anti Packet Lag"] = "Anti Paket Lag",
+				["Anti Packet Lag Shield"] = "Paket Lag Kalkanı",
+				["Auto Anti Lag"] = "Otomatik Anti Lag",
+				["Anti Lag"] = "Anti Lag"
 			},
 			["English"] = {
 				langChanged = "Language changed to: English",
@@ -1548,7 +1722,11 @@ task.spawn(function()
 				["Only Show Assigned"] = "Only Show Assigned",
 				["Display"] = "Display",
 				["Network"] = "Network",
-				["Notifications"] = "Notifications"
+				["Notifications"] = "Notifications",
+				["Anti Packet Lag"] = "Anti Packet Lag",
+				["Anti Packet Lag Shield"] = "Anti Packet Lag Shield",
+				["Auto Anti Lag"] = "Auto Anti Lag",
+				["Anti Lag"] = "Anti Lag"
 			},
 			["Español"] = {
 				langChanged = "Idioma cambiado a: Español",
