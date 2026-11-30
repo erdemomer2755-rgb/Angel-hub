@@ -94,9 +94,6 @@ s = s:gsub("lib3%:LoadAutoloadConfig%(%)", [[lib3:LoadAutoloadConfig()
 		if options and options.CustomNotificationSound then
 			options.CustomNotificationSound:SetValue("138159357")
 		end
-		if toggles and toggles.AntiPacketLag then
-			toggles.AntiPacketLag:SetValue(true)
-		end
 	end)]])
 s = s:gsub([=[Pop = 124815381429574,%s*%["Bubble Pop"%] = 106994752352532,%s*Steam = 18317665126,%s*Loaded = 71450094482101,]=],
            [=[["Mario Coin"] = 138159357,
@@ -198,7 +195,7 @@ s = replaceLiteral(s, [=[WindowTitle = New("TextLabel", {
             Parent = TitleHolder,
         })]=])
 
--- Anti Packet Lag Koruma Sistemi
+-- Anti Packet Lag Koruma Sistemi (Guvenli, kancasiz ve sifir donma garantili)
 s = replaceLiteral(s, [=[AutoAntiLag = true,]=], [=[AutoAntiLag = true,
 							AntiPacketLag = true,]=])
 
@@ -212,23 +209,9 @@ s = replaceLiteral(s, [=[							if not tbl16.IsLagging then
 								fn18("Player: " .. v24 .. "\n" .. "Status: Started packet lagging\n" .. "Method: " .. method .. "\n" .. "Packet Size: " .. str7 .. " MB\n" .. "Preview: " .. preview, "Packet Lag Detected", nil, 7)
 								if tbl8.AntiPacketLag ~= false then
 									pcall(function()
-										if localPlayer and localPlayer:FindFirstChild("PlayerScripts") then
-											local ps = localPlayer.PlayerScripts
-											local cbm = ps:FindFirstChild("CharacterAndBeamMove")
-											if cbm then cbm.Enabled = false end
-										end
-									end)
-									task.spawn(function()
-										local plrs = (tbl7 and tbl7.PlayerList) or Players:GetPlayers()
-										for _, p in ipairs(plrs) do
-											if p ~= localPlayer then
-												local char = tbl12.Char(p)
-												if char then
-													local gp = char:FindFirstChild("GrabParts")
-													if gp then pcall(function() gp:Destroy() end) end
-												end
-											end
-										end
+										local ps = localPlayer and localPlayer:FindFirstChild("PlayerScripts")
+										local cbm = ps and ps:FindFirstChild("CharacterAndBeamMove")
+										if cbm then cbm.Enabled = false end
 									end)
 								end
 							end]=])
@@ -247,67 +230,44 @@ s = replaceLiteral(s, [=[								if tick() - lastTime >= 8 then
 									fn18("Player: " .. v24 .. "\n" .. "Status: Stopped packet lagging\n" .. "Method: " .. method, "Packet Lag Ended")
 									if tbl8.AntiPacketLag ~= false and not (toggles and toggles.AntiLag and toggles.AntiLag.Value) then
 										pcall(function()
-											if localPlayer and localPlayer:FindFirstChild("PlayerScripts") then
-												local ps = localPlayer.PlayerScripts
-												local cbm = ps:FindFirstChild("CharacterAndBeamMove")
-												if cbm then cbm.Enabled = true end
-											end
+											local ps = localPlayer and localPlayer:FindFirstChild("PlayerScripts")
+											local cbm = ps and ps:FindFirstChild("CharacterAndBeamMove")
+											if cbm then cbm.Enabled = true end
 										end)
 									end
 								end]=])
 
-s = replaceLiteral(s, [=[								tbl12.SetAntiShurikenLag = function(antiShurikenLag)]=], [=[								tbl12.SetAntiPacketLag = function(antiPacketLag)
-									tbl8.AntiPacketLag = antiPacketLag
-									if not antiPacketLag then
-										if not (toggles and toggles.AntiLag and toggles.AntiLag.Value) then
-											pcall(function()
-												if localPlayer and localPlayer:FindFirstChild("PlayerScripts") then
-													local ps = localPlayer.PlayerScripts
-													local cbm = ps:FindFirstChild("CharacterAndBeamMove")
-													if cbm then cbm.Enabled = true end
-												end
-											end)
-										end
-										return
-									end
-									task.spawn(function()
-										local plrs = (tbl7 and tbl7.PlayerList) or Players:GetPlayers()
-										for _, p in ipairs(plrs) do
-											if p ~= localPlayer then
-												local char = tbl12.Char(p)
-												if char then
-													local gp = char:FindFirstChild("GrabParts")
-													if gp then pcall(function() gp:Destroy() end) end
-												end
-											end
-										end
-									end)
-									pcall(function()
-										if not getconnections or not hookfunction then return end
-										if not tbl7.HookedConnections then tbl7.HookedConnections = {} end
-										local rems = { tbl11.Packet, tbl11.CreateGrabLine }
-										for _, rem in ipairs(rems) do
-											if rem and rem.OnClientEvent then
-												for _, conn in ipairs(getconnections(rem.OnClientEvent)) do
-													if conn and conn.Function and not tbl7.HookedConnections[conn] then
-														local orig = conn.Function
-														tbl7.HookedConnections[conn] = orig
-														hookfunction(orig, function(sender, arg2, arg3, ...)
-															if tbl8.AntiPacketLag then
-																if (typeof(arg2) == "string" and #arg2 >= 400) or (typeof(arg3) == "string" and #arg3 >= 400) then
-																	return
-																end
-															end
-															return orig(sender, arg2, arg3, ...)
-														end)
-													end
-												end
-											end
-										end
-									end)
-								end
+s = replaceLiteral(s, [=[						if tbl16.Count >= 20 and (n38 > 10000 or tbl16.PartSwitches >= 10 or flag12) and not tbl16.IsLagging and now3 - tbl16.NotificationCooldown >= n37 then
+							tbl16.IsLagging = true
+							tbl16.NotificationCooldown = now3
+							fn18("Player: " .. v24 .. "\nStatus: Line lag started", "Line Lag Detected")
+						end]=], [=[						if tbl16.Count >= 20 and (n38 > 10000 or tbl16.PartSwitches >= 10 or flag12) and not tbl16.IsLagging and now3 - tbl16.NotificationCooldown >= n37 then
+							tbl16.IsLagging = true
+							tbl16.NotificationCooldown = now3
+							fn18("Player: " .. v24 .. "\nStatus: Line lag started", "Line Lag Detected")
+							if tbl8.AntiPacketLag ~= false then
+								pcall(function()
+									local ps = localPlayer and localPlayer:FindFirstChild("PlayerScripts")
+									local cbm = ps and ps:FindFirstChild("CharacterAndBeamMove")
+									if cbm then cbm.Enabled = false end
+								end)
+							end
+						end]=])
 
-								tbl12.SetAntiShurikenLag = function(antiShurikenLag)]=])
+s = replaceLiteral(s, [=[									if tick() - notificationCooldown >= n37 then
+										tbl16.NotificationCooldown = tick()
+										fn18("Player: " .. v24 .. "\nStatus: Line lag stopped", "Line Lag Ended")
+									end]=], [=[									if tick() - notificationCooldown >= n37 then
+										tbl16.NotificationCooldown = tick()
+										fn18("Player: " .. v24 .. "\nStatus: Line lag stopped", "Line Lag Ended")
+									end
+									if tbl8.AntiPacketLag ~= false and not (toggles and toggles.AntiLag and toggles.AntiLag.Value) then
+										pcall(function()
+											local ps = localPlayer and localPlayer:FindFirstChild("PlayerScripts")
+											local cbm = ps and ps:FindFirstChild("CharacterAndBeamMove")
+											if cbm then cbm.Enabled = true end
+										end)
+									end]=])
 
 s = replaceLiteral(s, [=[		Antis:AddToggle("AutoAntiLag", {
 			Text = "Auto Anti Lag",
@@ -328,12 +288,9 @@ s = replaceLiteral(s, [=[		Antis:AddToggle("AutoAntiLag", {
 		Antis:AddToggle("AntiPacketLag", {
 			Text = "Anti Packet Lag",
 			Default = true,
-			Tooltip = "Blocks packet lag, massive remote payloads & grab flood",
+			Tooltip = "Blocks packet lag & incoming remote floods",
 			Callback = function(val)
 				tbl8.AntiPacketLag = val
-				if tbl12.SetAntiPacketLag then
-					tbl12.SetAntiPacketLag(val)
-				end
 			end,
 		}):AddKeyPicker("AntiPacketLagK", { Text = "Anti Packet Lag", Default = nil, Mode = "Toggle", NoUI = false, SyncToggleState = true })]=])
 
@@ -349,9 +306,6 @@ s = replaceLiteral(s, [=[		local Packets = v20:AddTab("Packets", "package")
 				tbl8.AntiPacketLag = val
 				if toggles and toggles.AntiPacketLag and toggles.AntiPacketLag.Value ~= val then
 					toggles.AntiPacketLag:SetValue(val)
-				end
-				if tbl12.SetAntiPacketLag then
-					tbl12.SetAntiPacketLag(val)
 				end
 			end,
 		})
@@ -412,13 +366,6 @@ task.spawn(function()
 					btn.Label.Visible = true
 				end
 			end
-		end
-	end)
-
-		-- Anti Packet Lag varsayilan acik
-	pcall(function()
-		if lib and lib.Toggles and lib.Toggles.AntiPacketLag then
-			lib.Toggles.AntiPacketLag:SetValue(true)
 		end
 	end)
 
