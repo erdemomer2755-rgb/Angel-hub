@@ -176,9 +176,9 @@ s = replaceLiteral(s, [=[local Statistics = tbl15.Home:AddRightGroupbox("Statist
 				end
 			end)
 		end)
-		CreatorBox:AddButton("💬 Discord: Hunter Team", function()
+		CreatorBox:AddButton("💬 Discord Sunucusu / Davet", function()
 			pcall(function()
-				local link = "https://discord.gg/UE7tZASHg"
+				local link = "https://discord.gg/7JG3cyDhh"
 				if setclipboard then setclipboard(link) end
 				if Library and Library.Notify then
 					Library:Notify({ Title = "Discord", Description = "Discord linki panoya kopyalandı:
