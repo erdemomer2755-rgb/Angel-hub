@@ -4,7 +4,7 @@
 print("[Angel Hub] baslatiliyor...")
 
 -- 1) Onceki yarim kalmis calismalari temizle (yoksa script sessizce hic acilmaz!)
-local env = getgenv()
+local env = (getgenv and getgenv()) or _G
 -- Polyfill for getcustomasset across different executors (Synapse, Wave, etc.)
 pcall(function()
 	local g = (getgenv and getgenv()) or _G
@@ -334,7 +334,8 @@ s = replaceLiteral(s, [=[		local Packets = v20:AddTab("Packets", "package")
 		Packets:AddToggle("PacketLagToggle", {]=])
 
 -- Expose internal Resonance / Angel Hub tables for custom tabs
-s = replaceLiteral(s, [=[fn18("Script loaded in " .. math.round((tick() - getgenv().LoadTime) * 100) / 100 .. " seconds", "Resonance", 71450094482101)]=],
+local searchTitle = s:find('"Angel Hub", 71450094482101') and '"Angel Hub"' or '"Resonance"'
+s = replaceLiteral(s, 'fn18("Script loaded in " .. math.round((tick() - getgenv().LoadTime) * 100) / 100 .. " seconds", ' .. searchTitle .. ', 71450094482101)',
 [=[pcall(function()
 		local g = getgenv and getgenv() or _G
 		g.AngelHubTbl12 = tbl12
@@ -1920,89 +1921,87 @@ task.spawn(function()
 
 						if not tRoot or not tHum or tHum.Health <= 0 or not myRoot then
 							task.wait(0.1)
-							continue
-						end
-
-						pcall(function()
-							SetNetOwner:FireServer(tRoot, tRoot.CFrame)
-							DestroyGrabLine:FireServer(tRoot)
-						end)
-
-						local limbs = {"Left Leg", "Right Leg", "Left Arm", "Right Arm", "Head", "Torso", "UpperTorso", "LowerTorso"}
-						for _, limbName in ipairs(limbs) do
-							local part = tChar:FindFirstChild(limbName)
-							if part then
-								part.Velocity = ZERO_VECTOR
-								part.RotVelocity = ZERO_VECTOR
-								part.CanCollide = false
-							end
-						end
-
-						if not isGrabbing then
-							myRoot.CFrame = tRoot.CFrame * CFrame.new(0, -6, -10)
-							myRoot.Velocity = ZERO_VECTOR
-							tHum.PlatformStand = true
-							tHum.Sit = false
-							if not startTime then startTime = tick() end
-							if tick() - startTime > 0.05 then
-								isGrabbing = true
-								startTime = nil
-								myRoot.CFrame = savedPos
-								myRoot.Velocity = ZERO_VECTOR
-
-								local att0 = Instance.new("Attachment", tRoot)
-								local att1 = Instance.new("Attachment", myRoot)
-								att1.CFrame = CFrame.new(0, 12, 0)
-
-								local ap = Instance.new("AlignPosition", tRoot)
-								ap.Attachment0 = att0
-								ap.Attachment1 = att1
-								ap.MaxForce = math.huge
-								ap.MaxVelocity = math.huge
-								ap.Responsiveness = 200
-								ap.ApplyAtCenterOfMass = true
-
-								local ao = Instance.new("AlignOrientation", tRoot)
-								ao.Attachment0 = att0
-								ao.Attachment1 = att1
-								ao.MaxTorque = math.huge
-								ao.Responsiveness = 200
-
-								attachments.att0 = att0
-								attachments.att1 = att1
-								attachments.ap = ap
-								attachments.ao = ao
-								tHum:ChangeState(Enum.HumanoidStateType.Physics)
-							end
 						else
-							if attachments.att1 then
-								attachments.att1.CFrame = CFrame.new(0, 16.5, 0)
-							end
-							if not checkStartTime then checkStartTime = tick() + 0.25 end
-							if checkStartTime and tick() >= checkStartTime then
-								local currentDistance = (myRoot.Position - tRoot.Position).Magnitude
-								if currentDistance > 29 then
-									cleanupPhysicsObjects()
-									isGrabbing = false
-									startTime = tick()
-									checkStartTime = nil
-									savedPos = myRoot.CFrame
-									myRoot.CFrame = tRoot.CFrame * CFrame.new(0, -8, 0)
-									myRoot.Velocity = ZERO_VECTOR
-									pcall(function()
-										SetNetOwner:FireServer(tRoot, tRoot.CFrame)
-										DestroyGrabLine:FireServer(tRoot)
-									end)
-									task.wait()
-									continue
-								end
-							end
 							pcall(function()
 								SetNetOwner:FireServer(tRoot, tRoot.CFrame)
 								DestroyGrabLine:FireServer(tRoot)
 							end)
+
+							local limbs = {"Left Leg", "Right Leg", "Left Arm", "Right Arm", "Head", "Torso", "UpperTorso", "LowerTorso"}
+							for _, limbName in ipairs(limbs) do
+								local part = tChar:FindFirstChild(limbName)
+								if part then
+									part.Velocity = ZERO_VECTOR
+									part.RotVelocity = ZERO_VECTOR
+									part.CanCollide = false
+								end
+							end
+
+							if not isGrabbing then
+								myRoot.CFrame = tRoot.CFrame * CFrame.new(0, -6, -10)
+								myRoot.Velocity = ZERO_VECTOR
+								tHum.PlatformStand = true
+								tHum.Sit = false
+								if not startTime then startTime = tick() end
+								if tick() - startTime > 0.05 then
+									isGrabbing = true
+									startTime = nil
+									myRoot.CFrame = savedPos
+									myRoot.Velocity = ZERO_VECTOR
+
+									local att0 = Instance.new("Attachment", tRoot)
+									local att1 = Instance.new("Attachment", myRoot)
+									att1.CFrame = CFrame.new(0, 12, 0)
+
+									local ap = Instance.new("AlignPosition", tRoot)
+									ap.Attachment0 = att0
+									ap.Attachment1 = att1
+									ap.MaxForce = math.huge
+									ap.MaxVelocity = math.huge
+									ap.Responsiveness = 200
+									ap.ApplyAtCenterOfMass = true
+
+									local ao = Instance.new("AlignOrientation", tRoot)
+									ao.Attachment0 = att0
+									ao.Attachment1 = att1
+									ao.MaxTorque = math.huge
+									ao.Responsiveness = 200
+
+									attachments.att0 = att0
+									attachments.att1 = att1
+									attachments.ap = ap
+									attachments.ao = ao
+									tHum:ChangeState(Enum.HumanoidStateType.Physics)
+								end
+							else
+								if attachments.att1 then
+									attachments.att1.CFrame = CFrame.new(0, 16.5, 0)
+								end
+								if not checkStartTime then checkStartTime = tick() + 0.25 end
+								if checkStartTime and tick() >= checkStartTime then
+									local currentDistance = (myRoot.Position - tRoot.Position).Magnitude
+									if currentDistance > 29 then
+										cleanupPhysicsObjects()
+										isGrabbing = false
+										startTime = tick()
+										checkStartTime = nil
+										savedPos = myRoot.CFrame
+										myRoot.CFrame = tRoot.CFrame * CFrame.new(0, -8, 0)
+										myRoot.Velocity = ZERO_VECTOR
+										pcall(function()
+											SetNetOwner:FireServer(tRoot, tRoot.CFrame)
+											DestroyGrabLine:FireServer(tRoot)
+										end)
+										task.wait()
+									end
+								end
+								pcall(function()
+									SetNetOwner:FireServer(tRoot, tRoot.CFrame)
+									DestroyGrabLine:FireServer(tRoot)
+								end)
+							end
+							task.wait()
 						end
-						task.wait()
 					end
 
 					cleanupPhysicsObjects()
