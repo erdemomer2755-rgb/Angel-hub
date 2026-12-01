@@ -166,9 +166,9 @@ s = replaceLiteral(s, [=[local Statistics = tbl15.Home:AddRightGroupbox("Statist
 		CreatorBox:AddLabel({ Text = "Roblox ID: <b>4335849614</b>", DoesWrap = true })
 		CreatorBox:AddLabel({ Text = "Project: <b>Angel Hub v1.2</b>", DoesWrap = true })
 		CreatorBox:AddDivider("Sosyal Medya / Links")
-		CreatorBox:AddButton("🎵 TikTok Hesabı / Profile", function()
+		CreatorBox:AddButton("🎵 TikTok: @angel.stronge", function()
 			pcall(function()
-				local link = "https://www.tiktok.com/@omer_keko9"
+				local link = "https://www.tiktok.com/@angel.stronge?_r=1&_t=ZN-9BrZkOU1Cru"
 				if setclipboard then setclipboard(link) end
 				if Library and Library.Notify then
 					Library:Notify({ Title = "TikTok", Description = "TikTok linki panoya kopyalandı:
@@ -176,7 +176,7 @@ s = replaceLiteral(s, [=[local Statistics = tbl15.Home:AddRightGroupbox("Statist
 				end
 			end)
 		end)
-		CreatorBox:AddButton("💬 Discord Sunucusu / Davet", function()
+		CreatorBox:AddButton("💬 Discord: Hunter Team", function()
 			pcall(function()
 				local link = "https://discord.gg/UE7tZASHg"
 				if setclipboard then setclipboard(link) end
