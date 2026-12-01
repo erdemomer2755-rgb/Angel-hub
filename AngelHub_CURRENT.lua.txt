@@ -170,9 +170,9 @@ s = replaceLiteral(s, [=[local Statistics = tbl15.Home:AddRightGroupbox("Statist
 			pcall(function()
 				local link = "https://www.tiktok.com/@angel.stronge?_r=1&_t=ZN-9BrZkOU1Cru"
 				if setclipboard then setclipboard(link) end
-				if Library and Library.Notify then
-					Library:Notify({ Title = "TikTok", Description = "TikTok linki panoya kopyalandı:
-" .. link, Time = 4 })
+				local notif = (Library and Library.Notify and Library) or (lib and lib.Notify and lib)
+				if notif then
+					notif:Notify({ Title = "TikTok", Description = "TikTok linki panoya kopyalandi!", Time = 4 })
 				end
 			end)
 		end)
@@ -180,9 +180,9 @@ s = replaceLiteral(s, [=[local Statistics = tbl15.Home:AddRightGroupbox("Statist
 			pcall(function()
 				local link = "https://discord.gg/7JG3cyDhh"
 				if setclipboard then setclipboard(link) end
-				if Library and Library.Notify then
-					Library:Notify({ Title = "Discord", Description = "Discord linki panoya kopyalandı:
-" .. link, Time = 4 })
+				local notif = (Library and Library.Notify and Library) or (lib and lib.Notify and lib)
+				if notif then
+					notif:Notify({ Title = "Discord", Description = "Discord linki panoya kopyalandi!", Time = 4 })
 				end
 			end)
 		end)
